@@ -119,19 +119,31 @@ s273_mor <- BETA[["int"]] + BETA[["PDK2"]] * zrow(norm_mor(cnt)["PDK2", ]) +
 auc_row <- function(key, label) {
   r <- roc(ctx[[key]]$y, ctx[[key]]$s, quiet = TRUE)
   ci <- ci.auc(r)
-  cut <- coords(r, x = "best", ret = "threshold", best.method = "youden")
+  cut <- coords(r, x = "best", ret = c("threshold", "sensitivity", "specificity"),
+                best.method = "youden")
+  # coords() returns one row when the Youden maximum is unique (true for all
+  # seven cohorts) and several when it is tied; as.numeric() then fails, which
+  # stops the script here instead of silently picking one of the tied cut-offs
   cutv <- as.numeric(cut[1])
   yy <- ctx[[key]]$y; ss <- ctx[[key]]$s
-  pred <- as.integer(ss >= cutv)
+  # roc() auto-orients the curve, so the case rule must follow r$direction:
+  # with a fixed ">=" a cohort whose score runs opposite to the training
+  # direction (GSE30528) is classified upside-down (sensitivity 0.222,
+  # specificity 0.000 instead of 0.778 / 1.000, the values of Table 3 / S31).
+  pred <- as.integer(if (r$direction == "<") ss >= cutv else ss <= cutv)
   tp <- sum(pred == 1 & yy == 1); fn <- sum(pred == 0 & yy == 1)
   fp <- sum(pred == 1 & yy == 0); tn <- sum(pred == 0 & yy == 0)
+  sens <- tp / (tp + fn); spec <- tn / (tn + fp)
+  # the manual classification must reproduce pROC's own direction-aware values
+  stopifnot(abs(sens - as.numeric(cut[2])) < 1e-6,
+            abs(spec - as.numeric(cut[3])) < 1e-6)
   data.frame(cohort = label, n = length(yy), n_case = sum(yy), n_ctrl = sum(!as.logical(yy)),
              AUC = round(as.numeric(auc(r)), 3),
              CI = sprintf("%.3f-%.3f", ci[1], ci[3]),
-             sens = round(tp / (tp + fn), 3),
+             sens = round(sens, 3),
              sens_lo = round(bci(tp, tp + fn)[1], 3),
              sens_hi = round(bci(tp, tp + fn)[2], 3),
-             spec = round(tn / (tn + fp), 3),
+             spec = round(spec, 3),
              spec_lo = round(bci(tn, tn + fp)[1], 3),
              spec_hi = round(bci(tn, tn + fp)[2], 3))
 }

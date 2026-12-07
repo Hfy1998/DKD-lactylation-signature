@@ -440,7 +440,26 @@ g1 <- glm(y3 ~ s3, family = binomial)
 p_hat <- fitted(g1)
 png(file.path(fig_dir, "Fig7B_calibration_GSE142025.png"),
     width = 2060, height = 2060, res = 600, pointsize = 10)
-vp <- val.prob(p_hat, y3)
+# The statistics block val.prob draws by default is switched off
+# (statloc = FALSE): its value column starts at x = 0.225, so the two
+# longest labels ("C (ROC)", "Intercept") overprint the numbers, and the
+# ideal line and the lowess curve run through the last rows. The block is
+# redrawn from the returned statistics with separate label and value columns
+# on an opaque background. Labels sit where rms puts them (anchor 0, 0.99);
+# the other numbers are pixel positions on the 2060 x 2060 source canvas.
+vp <- val.prob(p_hat, y3, statloc = FALSE)
+dostats <- c("Dxy", "C (ROC)", "R2", "D", "U", "Q", "Brier", "Intercept",
+             "Slope", "Emax", "E90", "Eavg", "S:z", "S:p")
+stopifnot(all(dostats %in% names(vp)))
+px_x <- function(p) grconvertX(p, "device", "user")
+px_y <- function(p) grconvertY(p, "device", "user")
+rect(px_x(458), px_y(1429), px_x(845), px_y(454), col = "white", border = NA)
+text(0, 0.99, paste(dostats, collapse = "\n"), adj = c(0, 1), cex = 0.7)
+vals <- format(round(vp[dostats], 3), trim = TRUE)
+# right-aligned at the width of one d.ddd value, so the digits line up in a
+# column and a minus sign sticks out to the left
+text(px_x(697) + strwidth("0.984", cex = 0.7), 0.99, paste(vals, collapse = "\n"),
+     adj = c(1, 1), cex = 0.7)
 title("Calibration - GSE142025 (recalibrated)")
 dev.off()
 cat("Fig7B done; Eavg", vp["Eavg"], "Emax", vp["Emax"], "Brier", vp["Brier"], "\n")

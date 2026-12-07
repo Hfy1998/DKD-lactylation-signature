@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import mannwhitneyu
 
-BASE = BASE
+BASE = os.path.dirname(os.path.abspath(__file__))
 SM = BASE + r'\downloads\GSE145745_series_matrix.txt.gz'
 
 t0 = time.time()

@@ -6,7 +6,7 @@ import time
 import pandas as pd
 import numpy as np
 
-BASE = BASE
+BASE = os.path.dirname(os.path.abspath(__file__))
 SM = BASE + r'\downloads\GSE233758_series_matrix.txt.gz'
 
 t0 = time.time()

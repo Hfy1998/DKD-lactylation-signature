@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-BASE = BASE
+BASE = os.path.dirname(os.path.abspath(__file__))
 tab = pd.read_csv(BASE + r'\probe_stats_raw.csv')
 snps = pd.read_csv(BASE + r'\snp_flags.csv')
 snpmap = dict(zip(snps['probe'], snps['snp_hits']))

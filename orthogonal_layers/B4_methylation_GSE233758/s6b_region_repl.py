@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-BASE = BASE
+BASE = os.path.dirname(os.path.abspath(__file__))
 tab = pd.read_csv(BASE + r'\TableB4_replication.csv').set_index('cgID')
 
 for gene in ('PDK2', 'PDK4'):

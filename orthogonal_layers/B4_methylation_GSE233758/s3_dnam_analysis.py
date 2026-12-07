@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-BASE = BASE
+BASE = os.path.dirname(os.path.abspath(__file__))
 
 beta = pd.read_pickle(BASE + r'\beta_matrix.pkl')
 ss = pd.read_csv(BASE + r'\sample_sheet.csv')

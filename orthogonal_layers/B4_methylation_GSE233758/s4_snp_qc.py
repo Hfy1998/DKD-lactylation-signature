@@ -4,7 +4,7 @@ import rdata.parser as rp
 import pandas as pd
 import numpy as np
 
-BASE = BASE
+BASE = os.path.dirname(os.path.abspath(__file__))
 D = BASE + r'\downloads\IlluminaHumanMethylationEPICanno.ilm10b4.hg19\data'
 p = D + r'\SNPs.147CommonSingle.rda'
 

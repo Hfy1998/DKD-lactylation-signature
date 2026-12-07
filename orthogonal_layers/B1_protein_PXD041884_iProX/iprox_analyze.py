@@ -27,7 +27,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-BASE = BASE
+BASE = os.path.dirname(os.path.abspath(__file__))
 CSV = BASE + r'\downloads_iprox\JTOM-2023-DN-Profiling.csv'
 
 # ---------------------------------------------------------------- load

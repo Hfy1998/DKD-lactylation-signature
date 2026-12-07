@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import mannwhitneyu
 
-BASE = BASE
+BASE = os.path.dirname(os.path.abspath(__file__))
 ESM = os.path.join(BASE, 'ESM_4.csv')
 
 beta = pd.read_pickle(BASE + r'\beta_matrix.pkl')
