@@ -29,7 +29,8 @@ clean.to_csv(BASE + r'\probe_stats_snp_clean.csv', index=False)
 # ---- per-probe table (required columns first, extras after) ----
 cols = ['cgID', 'gene', 'region_category', 'mean_beta_DN', 'mean_beta_ctrl', 'delta_beta',
         'Mvalue_logFC', 'p', 'p_BH', 'refgene_group', 'chr', 'pos', 'relation_to_island',
-        'snp_flag', 'p_batch_adj', 'n_DN', 'n_ctrl']
+        'snp_flag', 'p_batch_adj', 'n_DN', 'n_ctrl', 'note']
+tab['note'] = ''            # SUMMARY rows only: probe count, delta-beta range and SNP-clean count
 out = tab[cols].copy().sort_values(['gene', 'region_category', 'p'])
 
 def fmt(v, nd=4):
@@ -44,10 +45,11 @@ for (gene, cat), g in tab.groupby(['gene', 'region_category']):
         'delta_beta': g.delta_beta.mean(),
         'Mvalue_logFC': g.Mvalue_logFC.mean(),
         'p': g.p.min(), 'p_BH': g.p_BH.min(),
-        'refgene_group': f'k={len(g)}; range delta_beta=[{g.delta_beta.min():+.4f},{g.delta_beta.max():+.4f}]; '
-                         f'n_probes_delta_beta>0={(g.delta_beta > 0).sum()}/{len(g)}',
+        'refgene_group': '',
         'chr': '', 'pos': '', 'relation_to_island': '',
-        'snp_flag': f'SNP-clean k={(g.snp_flag == "").sum()}',
+        'snp_flag': '',
+        'note': f'k={len(g)}; range delta_beta=[{g.delta_beta.min():+.4f},{g.delta_beta.max():+.4f}]; '
+                f'n_probes_delta_beta>0={(g.delta_beta > 0).sum()}/{len(g)}; SNP-clean k={(g.snp_flag == "").sum()}',
         'p_batch_adj': g.p_batch_adj.min(),
         'n_DN': '', 'n_ctrl': '',
     })
