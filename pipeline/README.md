@@ -14,6 +14,7 @@ Rscript 00_install_packages.R     # once
 Rscript master.R                  # analysis + figures (~2-4 h)
 python assemble_figures.py        # TIFF assembly (600 dpi, 174 mm)
 python 14_standardize_letters.py  # panel lettering on the assembled TIFFs
+python 15_strip_panel_titles.py --apply  # erase in-panel titles duplicated by the figure legends
 ```
 
 Random seed = 42 throughout. Each step checks for its output before running; delete `results/` to force a full re-run.
@@ -30,14 +31,15 @@ Random seed = 42 throughout. Each step checks for its output before running; del
 | 5 | `05_enrichment.R` | GO / Reactome / GSEA enrichment + per-module GO (S19) |
 | 6 | `06_immune_ssgsea.R` | ssGSEA immune infiltration (training cohort) |
 | 7 | `07_ml_screening.R` | LASSO + SVM-RFE + XGBoost consensus → 5 hub genes |
-| 8 | `08_model_freeze.R` | Penalized model freeze + 200-resample bootstrap |
+| 8 | `08_model_freeze.R` | Penalized model freeze + 200-sample bootstrap |
 | 9 | `09_validation.R` | Six-dataset (five-series) AUC / sens / spec / calibration / DCA |
 | 10 | `10_snrna_localization.R` | Single-nucleus RNA-seq cell-type localization |
 | 11 | `11_immune_replication.R` | GSE142025 replication + partial Spearman + MCP-counter (S21) |
-| 12 | `12_supplementary.R` | Fig. 6b BH corrections (S20) + head-to-head (S18) |
-| 13 | `13_figures.R` | All 9 figures (600 dpi PNG panels; 7 main and 2 supplementary in the submitted manuscript) |
+| 12 | `12_supplementary.R` | Fig8B BH corrections (S20) + head-to-head (S18) |
+| 13 | `13_figures.R` | All 9 figure canvases (600 dpi PNG panels) |
 | — | `assemble_figures.py` | TIFF assembly (174 mm width) |
 | 14 | `14_standardize_letters.py` | Standard panel lettering on the TIFFs |
+| 15 | `15_strip_panel_titles.py` | Erase renderer titles duplicated by the figure legends (submission pass) |
 
 ## Data
 
@@ -59,7 +61,7 @@ Random seed = 42 throughout. Each step checks for its output before running; del
 - `results/frozen/final_model_coefficients.csv` — frozen model (intercept, PDK2, PDK4)
 - `results/frozen/verify_report.txt` — AUC / sensitivity / specificity verification
 - `results/hub_genes.txt` — 5 hub genes
-- `results/supplement/` — supplementary tables S5, S6, S12–S14, S16, S18–S21 (S2–S4, S7–S9 are copies of primary outputs)
-- `figures/*.tif` — 9 publication-ready figures
+- `results/supplement/` — named supplementary-table copies: `TableS5_training_cutoff_transfer.csv` (submitted as Table S5), `TableS16_gse273763_calibration_dual.csv` (Table S16), and the full proteome tables `TableS22_FFPE_proteome_full.csv` / `TableS24_glomerular_proteome_full.csv` (the submitted Tables S22 / S24 carry the panel rows)
+- `figures/*.tif` — 9 publication-ready figure canvases (in-panel titles erased by the step-15 submission pass)
 
-Exploratory sensitivity analyses (S10, S11, S15a/b, S17, DeLong comparisons, head-to-head paired bootstrap) ship with their frozen outputs in `additional_analyses/` (see its README); they are not part of the one-command pipeline.
+Exploratory sensitivity analyses (S9, S10, S15a/b, S17, DeLong comparisons, head-to-head paired bootstrap) ship with their frozen outputs in `additional_analyses/` (see its README); they are not part of the one-command pipeline.

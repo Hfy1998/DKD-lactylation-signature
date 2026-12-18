@@ -2,7 +2,7 @@
 # Single-gene versus signature analyses:
 #   Per-cohort AUCs of PDK2-only / PDK4-only / the two-gene signature + DeLong (signature vs PDK4);
 #       also the median direction of PDK4/PDK2 (direct evidence for the compartment interpretation of the direction conflict)
-#   Exact binomial 95% CIs for the Table 3 sensitivity/specificity (in-sample optimal Youden cutoff, noted in the caption)
+#   Exact binomial 95% CIs for the Table S29 sensitivity/specificity (in-sample optimal Youden cutoff, noted in the caption)
 #   Mean |rho| per cell type from immune_gene_corr (supports the "myeloid and T-helper" wording)
 suppressWarnings(suppressMessages({ library(data.table); library(pROC) }))
 hub <- readLines("results/hub_genes.txt")
@@ -64,10 +64,10 @@ addrow("GSE104948", e10[, k6, drop = FALSE], as.integer(p10$group[k6] == "DN"), 
 m2 <- rbindlist(row_out)
 fwrite(m2, "results/revision/M2_single_vs_signature.csv")
 file.copy("results/revision/M2_single_vs_signature.csv",
-          "manuscript/supplement/TableS10_single_vs_signature.csv", overwrite = TRUE)
+          "manuscript/supplement/TableS9_single_vs_signature.csv", overwrite = TRUE)
 print(m2)
 
-# Exact binomial CIs for Table 3
+# Exact binomial CIs for Table S29
 youd <- fread("results/revision/M6_within_cohort_youden.csv")
 ci_row <- function(tab) {
   y <- as.integer(train_ph$group == "DN"); s <- sig(train_expr)
@@ -107,4 +107,4 @@ ic <- read.csv("results/immune_gene_corr.csv", stringsAsFactors = FALSE, check.n
 cm <- as.matrix(ic[, setdiff(colnames(ic), c("gene", "Normal_mucosa"))])
 ar <- sort(round(colMeans(abs(cm)), 3), decreasing = TRUE)
 cat("\nMean |rho| by cell:\n"); print(head(ar, 6))
-cat("\nS10_SINGLE_VS_SIGNATURE_DONE\n")
+cat("\nS9_SINGLE_VS_SIGNATURE_DONE\n")

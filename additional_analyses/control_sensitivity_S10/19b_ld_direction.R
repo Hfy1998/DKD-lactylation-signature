@@ -1,5 +1,5 @@
 # 19b_ld_direction.R ----
-# Companion to 19_ld_sensitivity.R (Table S11):
+# Companion to 19_ld_sensitivity.R (Table S10):
 # adds as-trained, observed-oriented, and observed-direction AUCs for PDK4 and
 # PDK2 in the GSE104948 living-donor / hypertensive / nephrectomy comparisons,
 # all platforms, plus a direction_reversed flag (observed != training direction;
@@ -12,7 +12,7 @@
 # Run inside the project root (prerequisites: data/GSE104948-*_expr_symbol.rds,
 # results/hub_genes.txt, results/frozen/final_model_coefficients.csv).
 # Outputs: results/revision/M5b_gse104948_direction.csv
-#          updates 投稿包_FIG/03_补充材料/ESM_13.csv when that file exists
+#          updates 投稿包_IUN/03_补充材料/ESM_13.csv when that file exists
 #          (matched by comparison; pooled row keeps blank single-gene cells).
 suppressWarnings(suppressMessages({ library(data.table); library(pROC) }))
 
@@ -80,7 +80,7 @@ if (!dir.exists("results/revision")) dir.create("results/revision", recursive = 
 fwrite(out, "results/revision/M5b_gse104948_direction.csv")
 print(out)
 
-# ---- update Table S11 (ESM_13.csv) when staged: split the per-gene AUC
+# ---- update Table S10 (ESM_13.csv) when staged: split the per-gene AUC
 # columns and add direction_reversed; matched by comparison; pooled row keeps
 # blank single-gene cells. NOTE: staged through ASCII intermediate paths
 # (results/revision/ESM_13_in.csv -> ESM_13_updated.csv) because the project's
@@ -120,6 +120,6 @@ if (file.exists(esm13_in)) {
   print(e13[, c("comparison", "AUC_PDK4_as_trained", "AUC_PDK4_oriented", "PDK4_dir_observed",
                 "AUC_PDK2_as_trained", "AUC_PDK2_oriented", "PDK2_dir_observed", "direction_reversed")])
 } else {
-  cat("ESM_13 staging copy not found at", esm13_in, "- skipped Table S11 update\n")
+  cat("ESM_13 staging copy not found at", esm13_in, "- skipped Table S10 update\n")
 }
 cat("\nDIRECTION_DONE\n")

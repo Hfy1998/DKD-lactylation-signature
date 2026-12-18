@@ -3,7 +3,7 @@
 #   - AUC (auto-oriented, as pROC/Table 2) with DeLong CI, Youden sensitivity
 #     and specificity with exact binomial CIs, for the training cohort, the
 #     four microarray/RNA-seq cohorts, and GSE273763 (FFPE RNA-seq);
-#   - strict threshold transfer at the training-derived cutoff (S6);
+#   - strict threshold transfer at the training-derived cutoff (S5);
 #   - calibration (frozen vs cohort-recalibrated) and DCA in GSE142025 and
 #     GSE273763; normalization sensitivities for GSE273763 (log2CPM,
 #     DESeq2 median-of-ratios);
@@ -14,8 +14,8 @@
 #     calibration_GSE142025.csv, calibration_GSE273763_dual.csv,
 #     dca_GSE142025.csv, dca_GSE273763.csv, gse273763_normalization_sensitivity.csv,
 #     gse294519_scoring.csv,
-#   results/supplement/TableS5_missing_genes_by_cohort.csv,
-#     TableS6_training_cutoff_transfer.csv,
+#   results/supplement/TableS1_missing_genes_by_cohort.csv,
+#     TableS5_training_cutoff_transfer.csv,
 #     TableS15c_gse294519_dsp.csv, TableS16_gse273763_calibration_dual.csv
 
 suppressWarnings(suppressMessages({
@@ -114,7 +114,7 @@ s273_mor <- BETA[["int"]] + BETA[["PDK2"]] * zrow(norm_mor(cnt)["PDK2", ]) +
             BETA[["PDK4"]] * zrow(norm_mor(cnt)["PDK4", ])
 
 # ============================================================
-# 2. AUC + Youden table (Table 2 / Table 3 basis)
+# 2. AUC + Youden table (Table 2 / Table S29 basis)
 # ============================================================
 auc_row <- function(key, label) {
   r <- roc(ctx[[key]]$y, ctx[[key]]$s, quiet = TRUE)
@@ -129,7 +129,7 @@ auc_row <- function(key, label) {
   # roc() auto-orients the curve, so the case rule must follow r$direction:
   # with a fixed ">=" a cohort whose score runs opposite to the training
   # direction (GSE30528) is classified upside-down (sensitivity 0.222,
-  # specificity 0.000 instead of 0.778 / 1.000, the values of Table 3 / S31).
+  # specificity 0.000 instead of 0.778 / 1.000, the values of Table S29).
   pred <- as.integer(if (r$direction == "<") ss >= cutv else ss <= cutv)
   tp <- sum(pred == 1 & yy == 1); fn <- sum(pred == 0 & yy == 1)
   fp <- sum(pred == 1 & yy == 0); tn <- sum(pred == 0 & yy == 0)
@@ -137,7 +137,7 @@ auc_row <- function(key, label) {
   # the manual classification must reproduce pROC's own direction-aware values
   stopifnot(abs(sens - as.numeric(cut[2])) < 1e-6,
             abs(spec - as.numeric(cut[3])) < 1e-6)
-  data.frame(cohort = label, n = length(yy), n_case = sum(yy), n_ctrl = sum(!as.logical(yy)),
+  data.frame(cohort = label, cutoff = cutv, n = length(yy), n_case = sum(yy), n_ctrl = sum(!as.logical(yy)),
              AUC = round(as.numeric(auc(r)), 3),
              CI = sprintf("%.3f-%.3f", ci[1], ci[3]),
              sens = round(sens, 3),
@@ -159,7 +159,7 @@ fwrite(tab, "results/validation/auc_youden_summary.csv")
 print(tab)
 
 # ============================================================
-# 3. Threshold transfer at the training-derived cutoff (S6)
+# 3. Threshold transfer at the training-derived cutoff (S5)
 # ============================================================
 roc_tr <- roc(y_tr, ctx$GSE96804_train$s, quiet = TRUE)
 cut0 <- as.numeric(coords(roc_tr, x = "best", ret = "threshold", best.method = "youden"))
@@ -169,7 +169,7 @@ tt_row <- function(key, label) {
   pred <- as.integer(ss >= cut0)
   tp <- sum(pred == 1 & yy == 1); fn <- sum(pred == 0 & yy == 1)
   fp <- sum(pred == 1 & yy == 0); tn <- sum(pred == 0 & yy == 0)
-  data.frame(cohort = label, n_case = sum(yy), n_ctrl = sum(!as.logical(yy)),
+  data.frame(cohort = label, cutoff = cut0, n_case = sum(yy), n_ctrl = sum(!as.logical(yy)),
              sensitivity = tp / (tp + fn),
              specificity = tn / (tn + fp),
              PPV = tp / (tp + fp), NPV = tn / (tn + fn))
@@ -180,7 +180,7 @@ s6 <- rbind(tt_row("GSE96804_train", "GSE96804_train"),
             tt_row("GSE104948", "GSE104948"), tt_row("GSE273763", "GSE273763"))
 fwrite(s6, "results/validation/threshold_transfer.csv")
 file.copy("results/validation/threshold_transfer.csv",
-          "results/supplement/TableS6_training_cutoff_transfer.csv", overwrite = TRUE)
+          "results/supplement/TableS5_training_cutoff_transfer.csv", overwrite = TRUE)
 print(s6)
 
 # ============================================================
@@ -315,9 +315,9 @@ cat("GSE294519 signature: as-trained AUC =", s294$AUC_as_trained[i],
     " p =", s294$p[i], "\n")
 
 # ============================================================
-# 7. Validation summary + missing-genes table (S5)
+# 7. Validation summary + missing-genes table (S1, file 2 of 2)
 # ============================================================
-# S5: hub-gene availability per cohort ("None" when all five are present)
+# S1: hub-gene availability per cohort ("None" when all five are present)
 s5_rows <- list(
   list("GSE96804_train", length(y_tr), train_expr),
   list("GSE30528", length(ctx$GSE30528$y), readRDS("data/GSE30528_expr_symbol.rds")),
@@ -332,7 +332,7 @@ s5 <- do.call(rbind, lapply(s5_rows, function(r) {
   data.frame(cohort = r[[1]], n = r[[2]],
              missing_genes = if (length(miss) == 0) "None" else paste(miss, collapse = ","))
 }))
-fwrite(s5, "results/supplement/TableS5_missing_genes_by_cohort.csv")
+fwrite(s5, "results/supplement/TableS1_missing_genes_by_cohort.csv")
 print(s5)
 
 fwrite(tab[, c("cohort", "n", "AUC", "CI", "sens", "spec")],

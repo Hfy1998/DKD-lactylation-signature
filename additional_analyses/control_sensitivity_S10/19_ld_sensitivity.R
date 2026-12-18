@@ -76,6 +76,6 @@ pool("DN", "HT", "DN_vs_HT_pooled", "hypertensive disease control (pooled, per-p
 out <- rbindlist(res)
 fwrite(out, "results/revision/M5_gse104948_control_sensitivity.csv")
 file.copy("results/revision/M5_gse104948_control_sensitivity.csv",
-          "manuscript/supplement/TableS11_control_sensitivity.csv", overwrite = TRUE)
+          "manuscript/supplement/TableS10_control_sensitivity.csv", overwrite = TRUE)
 print(out)
 cat("\nLD_SENSITIVITY_DONE\n")
