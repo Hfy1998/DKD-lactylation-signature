@@ -1,4 +1,4 @@
-# evidence_gain/2x_myeloid_ref/step2_build_ref.R ----
+# step2_build_ref.R ----
 # Combined reference: nine GSE131882 kidney parenchymal types (its B type dropped to avoid collinearity) + GSE209781 immune types (>= 50 cells)
 # Outputs: combined marker reference matrix, type counts, (when feasible) control-only macrophage profile, and bulk subsets re-exported on the combined marker set
 suppressWarnings(suppressMessages({ library(Seurat); library(Matrix) }))

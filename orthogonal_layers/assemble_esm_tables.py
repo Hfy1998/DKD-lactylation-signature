@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# Assemble the submission supplementary tables ESM_28-ESM_33 from the module output
+# Assemble the submission supplementary tables ESM_29-ESM_34 from the module output
 # CSVs (run the three module pipelines first; see README). Cell text is preserved
 # verbatim; tables are merged by column-name union in first-seen order.
 import csv
@@ -51,7 +51,7 @@ def as_dict(header, rows):
     return [{h: r[i] for i, h in enumerate(header)} for r in rows]
 
 
-# ---- ESM_28: FFPE proteome rollup + lactate-axis panel flags + PDH/pyruvate context ----
+# ---- ESM_29: FFPE proteome rollup + lactate-axis panel flags + PDH/pyruvate context ----
 h_roll, r_roll = read_csv(B1, "TableB1_protein_pxd041884.csv")
 h_pan, r_pan = read_csv(B1, "TableB1_lactate_axis_panel.csv")
 h_ctx, r_ctx = read_csv(B1, "TableB1_context_pdh_pyruvate.csv")
@@ -110,12 +110,13 @@ for d in pan_d:
             row[h28.index(c)] = ""
     row[h28.index("block")] = "lactate_axis_panel_not_in_rollup"
     rows28.append(row)
-write_csv(os.path.join(BASE, "ESM_28.csv"), h28, rows28)
+write_csv(os.path.join(BASE, "ESM_29.csv"), h28, rows28)
+# (the shipped ESM_29.csv — Table S22 — is the 38-row panel edition: the 36-node panel plus PTGS2/NFE2L2)
 
 
-# ---- ESM_29 / ESM_33: verbatim copies of the module deliverables ----
-for src, dst in [(os.path.join(B1, "TableB1_acetylome_inventory.csv"), "ESM_29.csv"),
-                 (os.path.join(B3, "TableB3_ilincs_reversers.csv"), "ESM_33.csv")]:
+# ---- ESM_30 / ESM_34: verbatim copies of the module deliverables ----
+for src, dst in [(os.path.join(B1, "TableB1_acetylome_inventory.csv"), "ESM_30.csv"),
+                 (os.path.join(B3, "TableB3_ilincs_reversers.csv"), "ESM_34.csv")]:
     text = open(src, encoding="utf-8-sig", newline="").read()
     if not text.endswith("\n"):
         text += "\n"
@@ -123,7 +124,7 @@ for src, dst in [(os.path.join(B1, "TableB1_acetylome_inventory.csv"), "ESM_29.c
         f.write(text)
 
 
-# ---- ESM_30: glomerular iProX panel + global context (explicit column order) ----
+# ---- ESM_31: glomerular iProX panel + global context (explicit column order) ----
 h_ip, r_ip = read_csv(B1, "TableB1_iprox_panel.csv")
 h_ig, r_ig = read_csv(B1, "TableB1_iprox_global_context.csv")
 h30 = ["gene", "detDN_n", "detC_n", "fisher_p", "detection_direction", "medDN", "medC",
@@ -136,10 +137,11 @@ for h, rr, blk in [(h_ip, r_ip, "lactate_axis_panel_glomerular"),
     for r in rr:
         row = [r[idx[c]] if c in idx else "" for c in h30[:-1]] + [blk]
         rows30.append(row)
-write_csv(os.path.join(BASE, "ESM_30.csv"), h30, rows30)
+write_csv(os.path.join(BASE, "ESM_31.csv"), h30, rows30)
+# (the shipped ESM_31.csv — Table S24 — is the 47-row glomerular-panel edition)
 
 
-# ---- ESM_31: PDK-locus methylation (probes + SUMMARY + region-level + replication) ----
+# ---- ESM_32: PDK-locus methylation (probes + SUMMARY + region-level + replication) ----
 h_t4, r_t4 = read_csv(B4, "TableB4_pdk_methylation.csv")  # run finalize_pdk_summary.py first
 h_rl, r_rl = read_csv(B4, "region_level_stats.csv")
 h_rp, r_rp = read_csv(B4, "TableB4_replication.csv")
@@ -151,16 +153,16 @@ h31, rows31 = concat_by_name([
     (h_rl, r_rl, {"block": "region_level_GSE233758"}),
     (h_rp, r_rp, {"block": "probe_GSE145745_replication"}),
 ])
-write_csv(os.path.join(BASE, "ESM_31.csv"), h31, rows31)
+write_csv(os.path.join(BASE, "ESM_32.csv"), h31, rows31)
 
 
-# ---- ESM_32: LRG-wide methylation sweep, primary + replication ----
+# ---- ESM_33: LRG-wide methylation sweep, primary + replication ----
 h_sw, r_sw = read_csv(B4, "TableB4_lrg_list_methylation.csv")
 h_sr, r_sr = read_csv(B4, "TableB4_lrg_replication.csv")
 h32, rows32 = concat_by_name([
     (h_sw, r_sw, {"cohort": "GSE233758_primary"}),
     (h_sr, r_sr, {"cohort": "GSE145745_replication"}),
 ])
-write_csv(os.path.join(BASE, "ESM_32.csv"), h32, rows32)
+write_csv(os.path.join(BASE, "ESM_33.csv"), h32, rows32)
 
-print("ESM_28-33 written to", BASE)
+print("ESM_29-34 written to", BASE)

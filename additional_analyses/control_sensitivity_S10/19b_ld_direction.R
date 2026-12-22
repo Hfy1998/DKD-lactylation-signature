@@ -4,16 +4,17 @@
 # PDK2 in the GSE104948 living-donor / hypertensive / nephrectomy comparisons,
 # all platforms, plus a direction_reversed flag (observed != training direction;
 # training direction is DOWN in DN for both genes).
-# C-2 (2026-11-21): the former AUC_PDK4_as_trained column was computed with
-# pROC's default direction="auto" and therefore carried the ORIENTED value;
-# it is now split into AUC_PDK4_as_trained (fixed training direction) and
-# AUC_PDK4_oriented (observed-direction), with PDK4_dir renamed to
-# PDK4_dir_observed and a direction_reversed column appended.
+# Direction columns: AUC_PDK4_as_trained / AUC_PDK2_as_trained use the fixed
+# training direction; AUC_PDK4_oriented / AUC_PDK2_oriented use the observed
+# direction (pROC's default direction="auto" returns the oriented value, so the
+# two are reported side by side); PDK4_dir_observed / PDK2_dir_observed record
+# the observed direction, and direction_reversed flags observed != training.
 # Run inside the project root (prerequisites: data/GSE104948-*_expr_symbol.rds,
 # results/hub_genes.txt, results/frozen/final_model_coefficients.csv).
-# Outputs: results/revision/M5b_gse104948_direction.csv
-#          updates 投稿包_IUN/03_补充材料/ESM_13.csv when that file exists
-#          (matched by comparison; pooled row keeps blank single-gene cells).
+# Outputs: results/revision/M5b_gse104948_direction.csv; when the staged copy
+#          results/revision/ESM_13_in.csv is present, also writes
+#          results/revision/ESM_13_updated.csv (Table S10, ESM_13.csv;
+#          matched by comparison; pooled row keeps blank single-gene cells).
 suppressWarnings(suppressMessages({ library(data.table); library(pROC) }))
 
 hub <- readLines("results/hub_genes.txt")
@@ -80,12 +81,12 @@ if (!dir.exists("results/revision")) dir.create("results/revision", recursive = 
 fwrite(out, "results/revision/M5b_gse104948_direction.csv")
 print(out)
 
-# ---- update Table S10 (ESM_13.csv) when staged: split the per-gene AUC
-# columns and add direction_reversed; matched by comparison; pooled row keeps
-# blank single-gene cells. NOTE: staged through ASCII intermediate paths
-# (results/revision/ESM_13_in.csv -> ESM_13_updated.csv) because the project's
-# CJK package path is not representable in the R session's locale on this
-# machine; the caller copies the staged file back over the package file. ----
+# ---- update the staged Table S10 copy (ESM_13.csv) when present: split the
+# per-gene AUC columns and add direction_reversed; matched by comparison;
+# pooled row keeps blank single-gene cells. NOTE: staged through ASCII
+# intermediate paths (results/revision/ESM_13_in.csv -> ESM_13_updated.csv)
+# because CJK paths are not representable in the R session's locale on this
+# machine; the caller copies the staged file to its destination. ----
 esm13_in <- "results/revision/ESM_13_in.csv"
 esm13_out <- "results/revision/ESM_13_updated.csv"
 if (file.exists(esm13_in)) {

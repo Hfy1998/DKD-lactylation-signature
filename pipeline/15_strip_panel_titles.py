@@ -1,8 +1,7 @@
 # 15_strip_panel_titles.py ----
 # Final pass of the submission figure chain (run AFTER 14_standardize_letters.py):
 # erase the renderer's in-panel titles, which duplicate the figure legends
-# (every caption identifies its panels, so the titles are redundant; external
-# review round 2026-12-17/18, author-approved batch A34). The erase is a
+# (every caption identifies its panels, so the titles are redundant). The erase is a
 # geometry-preserving image operation on the assembled canvases: the panel
 # layout, the redrawn lowercase letters, and the lettering table of
 # 14_standardize_letters.py all stay valid, and re-running the chain
@@ -24,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "figures")
 
 # Per-figure erase rectangles (x0, x1, y0, y1) on the 4110-px canvases,
-# measured from the assembled TIFFs (274/275/276 series, 2026-12-18).
+# measured from the assembled TIFFs (274/275/276 series).
 FIGS = {
     "Fig2_pca_volcano_heatmap.tif": {           # submission Fig. 2 (a PCA, b volcano, c heatmap)
         "a": (300, 1420, 148, 245),

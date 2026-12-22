@@ -128,8 +128,7 @@ auc_row <- function(key, label) {
   yy <- ctx[[key]]$y; ss <- ctx[[key]]$s
   # roc() auto-orients the curve, so the case rule must follow r$direction:
   # with a fixed ">=" a cohort whose score runs opposite to the training
-  # direction (GSE30528) is classified upside-down (sensitivity 0.222,
-  # specificity 0.000 instead of 0.778 / 1.000, the values of Table S29).
+  # direction (GSE30528, as-trained AUC 0.094) is classified upside-down.
   pred <- as.integer(if (r$direction == "<") ss >= cutv else ss <= cutv)
   tp <- sum(pred == 1 & yy == 1); fn <- sum(pred == 0 & yy == 1)
   fp <- sum(pred == 1 & yy == 0); tn <- sum(pred == 0 & yy == 0)

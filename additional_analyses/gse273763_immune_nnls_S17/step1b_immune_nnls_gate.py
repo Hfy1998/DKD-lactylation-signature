@@ -1,5 +1,5 @@
-# evidence_gain/4_new_cohort/step1b_immune_nnls_gate.py ----
-# S17 follow-up: correlation p values + NNLS B-cell proxy (same method as the cross-deconvolution analysis: GSE131882 ten-type reference + 422 markers) + pre-specified decision gate
+# step1b_immune_nnls_gate.py ----
+# S17 follow-up: correlation p values + NNLS B-cell proxy (same method as the cross-deconvolution analysis: GSE131882 ten-type reference + 422 markers) + decision gate
 import numpy as np, pandas as pd, os
 from scipy.optimize import nnls
 from scipy.stats import spearmanr, mannwhitneyu
@@ -75,7 +75,7 @@ nn = pd.DataFrame(nrows)
 nn.to_csv(os.path.join(BASE, "gse273763_nnls_B_proxy.csv"), index=False)
 print("\n== NNLS B-cell proxy (same method, ten-type reference) =="); print(nn.to_string(index=False))
 
-# ---- Pre-specified decision gate (anchor B; primary caliber = submitter) ----
+# ---- Decision gate (anchor B; primary caliber = submitter) ----
 pri = cor[(cor.caliber == "submitter")]
 mac_pri = pri[(pri.cell == "Macrophages") & (pri.scope == "all")].iloc[0]
 mac_up = (mac_pri.rho < 0)
@@ -87,8 +87,8 @@ mac_sens = sens[(sens.cell == "Macrophages") & (sens.scope == "all")].iloc[0]
 tests_s = pd.read_csv(os.path.join(BASE, "gse273763_immune_tests_log2cpm.csv"))
 mac_bh_s = tests_s[tests_s.cell == "Macrophages"].iloc[0]
 gate_sens = (mac_bh_s["direction"] == "up") and (mac_bh_s["p.adj_BH18"] < 0.05) and (mac_sens.rho < 0) and (mac_sens.p < 0.05)
-print("\n== Pre-specified decision gate ==")
+print("\n== Decision gate ==")
 print(f"Primary endpoint (macrophage DN-up, BH18): submitter p.adj={mac_bh['p.adj_BH18']:.4g} direction={mac_bh['direction']} | log2cpm p.adj={mac_bh_s['p.adj_BH18']:.4g} direction={mac_bh_s['direction']}")
 print(f"Promotion criterion (primary caliber, all-sample PDK2 x macrophage rho<0 & p<0.05): submitter rho={mac_pri.rho} p={mac_pri.p} -> {'pass' if gate_primary else 'not passed'}")
 print(f"(sensitivity caliber, same criterion: log2cpm rho={mac_sens.rho} p={mac_sens.p} -> {'pass' if gate_sens else 'not passed'}）")
-print(f"Final decision: {'promote to third immune cohort' if gate_primary else 'mixed/normalization-dependent -> mandatory full reporting in the supplementary table with FFPE/library qualifiers; no upgrade to section 3.7'}")
+print(f"Final decision: {'promote to third immune cohort' if gate_primary else 'mixed/normalization-dependent -> full reporting in the supplementary table with FFPE/library qualifiers; no upgrade to section 3.7'}")

@@ -1,4 +1,4 @@
-# evidence_gain/2_cross_deconv/step1_extract.R ----
+# step1_extract.R ----
 # run with cwd = project root; relative paths only (ASCII-safe)
 suppressWarnings(suppressMessages({ library(Seurat); library(Matrix) }))
 set.seed(42)

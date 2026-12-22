@@ -1,7 +1,7 @@
-# evidence_gain/4_new_cohort/step1_immune_gse273763.R ----
+# step1_immune_gse273763.R ----
 # Immune replication extended to GSE273763
 #   ssGSEA + Bindea 18 cell types (as in the main pipeline), two calibers: submitter-normalized matrix (primary) and counts -> log2CPM (sensitivity)
-#   Pre-specified gate (anchor B): primary endpoint = macrophage DN-up with BH < 0.05 (family of 18); promotion criterion = endpoint met AND all-sample PDK2 x macrophage rho < 0, p < 0.05
+#   Decision gate (anchor B): primary endpoint = macrophage DN-up with BH < 0.05 (family of 18); promotion criterion = endpoint met AND all-sample PDK2 x macrophage rho < 0, p < 0.05
 #   Column-name cleaning: remove all whitespace (including internal), assert 63 samples
 #   Also exports the marker subset needed for the NNLS B-cell proxy (same gene set as the 2_cross_deconv reference)
 suppressWarnings(suppressMessages({ library(GSVA); library(data.table) }))

@@ -1,4 +1,4 @@
-# evidence_gain/4_new_cohort/step1c_s17_corr_full.py ----
+# 48_gse273763_s17.py ----
 # Full PDK x 18-cell-type correlation table for the mandatory S17 immune report (both normalizations x all-sample/DN-only, with p values)
 import gzip, os
 import numpy as np, pandas as pd

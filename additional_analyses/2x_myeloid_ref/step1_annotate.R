@@ -1,4 +1,4 @@
-# evidence_gain/2x_myeloid_ref/step1_annotate.R ----
+# step1_annotate.R ----
 # GSE209781 (human DKD scRNA atlas, 3 DKD + 3 normal kidneys, 6 10x samples)
 # Goal: unpack -> standard Seurat QC/clustering (same parameters as the GSE131882 pipeline) -> cell-type annotation (13 kidney types + immune subtypes)
 # Outputs are written only to evidence_gain/2x_myeloid_ref/

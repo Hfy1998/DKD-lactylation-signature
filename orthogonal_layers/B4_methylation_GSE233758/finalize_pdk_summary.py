@@ -60,9 +60,9 @@ for r in rows:
         sub = [q for q in probes if q['gene'] == r['gene'] and q['region_category'] == r['region_category']]
         best = min(sub, key=lambda q: float(q['p']))
         nr['best_probe_id'] = best['cgID']
-        nr['best_probe_p'] = r['p']            # old value preserved
-        nr['best_probe_p_BH'] = r['p_BH']      # old value preserved
-        nr['best_probe_p_batch_adj'] = r['p_batch_adj']  # old value preserved
+        nr['best_probe_p'] = r['p']            # row value kept
+        nr['best_probe_p_BH'] = r['p_BH']      # row value kept
+        nr['best_probe_p_batch_adj'] = r['p_batch_adj']  # row value kept
         nr['p'] = rmap[k]['p']
         nr['p_BH'] = repr(q_region[k])
         nr['p_batch_adj'] = rmap[k]['p_batch_adj']

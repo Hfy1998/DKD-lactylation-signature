@@ -1,4 +1,4 @@
-# evidence_gain/5_head_to_head/head_to_head.py ----
+# head_to_head.py ----
 # Head-to-head comparison: ref52 (PTGS2/NFE2L2) vs this signature, same cohorts and same preprocessing.
 # Conventions:
 #   - subgroup analyses (early/advanced) use within-subset z (as in the main pipeline; reproduces 0.889/1.000)

@@ -1,5 +1,5 @@
 # 24_disease_arbitration.R ----
-# Science-fresh-review arbitration analyses (existing data only, frozen conventions):
+# Arbitration and correlation analyses (existing data only, frozen conventions):
 #   A2-i   HT vs living-donor glomeruli within GPL24120 (generic-injury alternative)
 #   A2-ii  Signature score vs fibrosis/tubular proxies (training GSE96804 + GSE142025)
 #   A5     Dependent-correlation test for PDK2/PDK4-macrophage asymmetry in GSE142025

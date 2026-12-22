@@ -1,4 +1,4 @@
-# evidence_gain/2_cross_deconv/step2_deconv.py ----
+# step2_deconv.py ----
 # Reference-constrained NNLS deconvolution (methodologically independent of the ssGSEA/Bindea analysis):
 #   reference = linear CP10K means of the 10 GSE131882 kidney snRNA types (marker matrix, input of this step)
 #   mixtures = per-cohort bulk expression (within-cohort per-gene z; scale-free, robust to log/linear and platform differences)

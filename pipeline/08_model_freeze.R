@@ -94,18 +94,17 @@ stopifnot(identical(sort(hub), sort(hub_ref)))
 
 # ========== 5) Frozen coefficients ==========
 # AUC-criterion column, kept for schema compatibility with the frozen
-# artifact. With n = 61 and 10-fold CV every fold has fewer than 10
-# observations, so glmnet falls back to the deviance criterion and this
-# column coincides with the canonical fit in the current environment.
+# artifact; its values differ from the canonical fit.
 bh_auc <- as.matrix(coef(
   suppressWarnings(cv.glmnet(X[, hub, drop = FALSE], y, family = "binomial",
                              alpha = 1, nfolds = 10, type.measure = "auc")),
   s = "lambda.1se"))
-# Canonical deviance-criterion fit. The calls below restart the seed and follow
-# the exact call sequence of the reference run (23-gene CV fit -> full SVM-RFE
-# ranking -> auxiliary fold draw -> hub-gene CV fit), so the frozen
-# coefficients and the bootstrap in section 6 reproduce the published values
-# (intercept 1.85981, PDK2 -1.76987, PDK4 -2.43690).
+# Canonical deviance-criterion fit. The seed restart and the call sequence
+# below pin the RNG stream to the state of the reference run (23-gene CV fit
+# -> full SVM-RFE ranking -> auxiliary fold draw -> hub-gene CV fit), so the
+# frozen coefficients and the bootstrap in section 6 reproduce the frozen fit
+# under the same package versions (regression lock: intercept 1.85981,
+# PDK2 -1.76987, PDK4 -2.43690; halts on environment drift).
 set.seed(42)
 cvcanon <- cv.glmnet(X, y, family = "binomial", alpha = 1, nfolds = 10)
 invisible(svm_rfe_rank(X, yf))
@@ -263,6 +262,7 @@ lines <- c(lines, "", sprintf("all %d scenarios reproduce the step-7 AUCs: %s",
 writeLines(lines, "results/frozen/verify_report.txt")
 cat(paste(lines, collapse = "\n"), "\n")
 fwrite(yd, "results/frozen/youden_within_cohort.csv")
+stopifnot(all(oks))   # every scenario must reproduce the step-7 AUC (halt otherwise)
 
 writeLines(capture.output(sessionInfo()), "results/frozen/sessionInfo.txt")
 

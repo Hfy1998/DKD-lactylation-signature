@@ -102,7 +102,7 @@ C7 = load("Fig7C_dca_GSE142025.png")
 cdraw = ImageDraw.Draw(C7)
 # 200 px clears the panel's own title (bottom edge y171) while sparing the
 # signature net-benefit curve (top edge y255) and the panel frame (y221) at
-# the 600 dpi / 174 mm rendering; the earlier 360 px band erased the curve.
+# the 600 dpi / 174 mm rendering.
 cdraw.rectangle([0, 0, C7.width, 200], fill=(255, 255, 255))
 bdraw = ImageDraw.Draw(B7)
 bdraw.rectangle([0, 0, 160, 160], fill=(255, 255, 255))

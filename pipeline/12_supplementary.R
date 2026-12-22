@@ -81,8 +81,8 @@ cat("PTGS2/NFE2L2 frozen logistic: intercept =", round(b_pair[1], 3),
 
 # Context builder: list(name, M = 4-gene raw matrix, y, orient)
 # Default orientation is training-derived; GSE273763 uses the uniform
-# training-direction orientation (all four genes downregulated in DN) that
-# was pre-specified for that cohort's extension.
+# training-direction orientation (all four genes downregulated in DN),
+# fixed from the training direction for that cohort's extension.
 ctx <- list()
 add_ctx <- function(name, emat, yy, ornt = NULL) {
   hit <- intersect(GENES4, rownames(emat))

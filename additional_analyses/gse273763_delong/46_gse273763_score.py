@@ -1,7 +1,9 @@
-# evidence_gain/4_new_cohort/score_gse273763_counts.py ----
+# 46_gse273763_score.py ----
 # GSE273763 scoring: the submitter-normalized matrix shows a suspected 4095 intensity ceiling, so standard normalizations were applied to the counts matrix
-# Primary caliber log2(CPM+1); sensitivity DESeq2 median-of-ratios + log2
+# Both calibers tabulated: counts-based log2(CPM+1) and DESeq2 median-of-ratios
+# (the primary submitter-normalized scheme is analyzed in 09_validation.R / Table 2)
 import gzip
+import os
 import numpy as np, pandas as pd
 from scipy.stats import mannwhitneyu, spearmanr
 
@@ -27,7 +29,9 @@ def norm_cpm(m):
     lib = m.sum(axis=0); lib[lib <= 0] = np.nan
     return np.log2(m.div(lib, axis=1) * 1e6 + 1)
 
-def norm_mor(m):  # DESeq2 median-of-ratios
+def norm_mor(m):  # median-of-ratios, independent re-evaluation caliber: pre-normalized by
+                 # library size with any-positive reference genes (09_validation.R uses the
+                 # all-sample-positive, non-pre-normalized standard); output not in the tables
     lib = m.sum(axis=0); lib[lib <= 0] = np.nan
     g = m[m.sum(axis=1) > 0]
     ref = np.exp(np.log(g.div(lib, axis=1)).replace([np.inf, -np.inf], np.nan).median(axis=1))
