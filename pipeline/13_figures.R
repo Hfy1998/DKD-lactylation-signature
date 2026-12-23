@@ -101,6 +101,7 @@ vol <- data.frame(gene = allg$gene, logFC = allg$logFC, neglog10 = -log10(allg$a
 vol$sig <- ifelse(vol$logFC >= .5 & vol$neglog10 > -log10(.05), "Up",
            ifelse(vol$logFC <= -.5 & vol$neglog10 > -log10(.05), "Down", "NS"))
 lb <- vol[vol$gene %in% c("PDK4", "PDK2", "ACSF2") & vol$sig != "NS", ]
+vol_ymax <- max(vol$neglog10, na.rm = TRUE)
 p2 <- ggplot(vol, aes(logFC, neglog10, color = sig)) +
   geom_point(size = .55, alpha = .45) +
   scale_color_manual(values = c(Up = "#B2182B", Down = "#2166AC", NS = "grey78")) +
@@ -115,17 +116,18 @@ p2 <- ggplot(vol, aes(logFC, neglog10, color = sig)) +
                    box.padding = 0.6, min.segment.length = 0,
                    fill = "white", alpha = 0.85, label.size = 0.15,
                    max.time = 2, max.iter = 10000) +
-  annotate("label", x = 3, y = 14, label = sprintf("Up\nn = %d", sum(vol$sig == "Up")),
-           size = 3.2, color = "#B2182B", hjust = 0, fill = "white", alpha = 0.85,
+  annotate("label", x = 4.35, y = vol_ymax * 1.16, label = sprintf("Up\nn = %d", sum(vol$sig == "Up")),
+           size = 3.2, color = "#B2182B", hjust = 1, fill = "white", alpha = 0.85,
            label.size = 0, label.padding = unit(0.12, "lines")) +
-  annotate("label", x = -1.9, y = 15, label = sprintf("Down\nn = %d", sum(vol$sig == "Down")),
-           size = 3.2, color = "#2166AC", hjust = 1, fill = "white", alpha = 0.85,
+  annotate("label", x = -4.35, y = vol_ymax * 1.16, label = sprintf("Down\nn = %d", sum(vol$sig == "Down")),
+           size = 3.2, color = "#2166AC", hjust = 0, fill = "white", alpha = 0.85,
            label.size = 0, label.padding = unit(0.12, "lines")) +
   theme_bw(base_size = 8) + labs(tag = "B",
        x = "log2FC", y = expression(-log[10](adjusted~P))) +
   ggtitle(sprintf("Volcano (DEGs n = %d)", nrow(deg))) +
   theme(legend.position = "bottom", plot.title = element_text(size = 10)) +
-  scale_x_continuous(breaks = -4:4, limits = c(-4.5, 4.5))
+  scale_x_continuous(breaks = -4:4, limits = c(-4.5, 4.5)) +
+  scale_y_continuous(limits = c(0, vol_ymax * 1.25))
 ggsave(file.path(fig_dir, "Fig2AB_pca_volcano_rev.png"), p1 | p2,
        width = 6.85, height = 3.0, dpi = 600, device = png_dev)
 cat("Fig2AB done\n")
@@ -211,6 +213,16 @@ v <- venn.diagram(venn_list, filename = NULL,
                   fill = c("#F4B183", "#9DC3E6", "#C5E0B4"), alpha = .55,
                   cex = 1.2, cat.cex = .9, margin = .10,
                   fontfamily = "sans", cat.fontfamily = "sans")
+# white backing behind the three set labels: the ellipse borders cross the label positions
+for (gi in seq_along(v)) {
+  g <- v[[gi]]
+  if (inherits(g, "text") && g$label %in% names(venn_list)) {
+    v[[gi]] <- gTree(children = gList(
+      rectGrob(x = g$x, y = g$y, width = grobWidth(g) + unit(2, "mm"),
+               height = grobHeight(g) + unit(1.4, "mm"),
+               gp = gpar(col = NA, fill = "white", alpha = 0.92)), g))
+  }
+}
 grid.draw(v)
 grid.text("A", x = unit(2, "mm"), y = unit(1, "npc") - unit(2, "mm"),
           gp = gpar(fontsize = 11, fontface = "bold"))
@@ -447,13 +459,13 @@ png(file.path(fig_dir, "Fig7B_calibration_GSE142025.png"),
 # redrawn from the returned statistics with separate label and value columns
 # on an opaque background. Labels sit where rms puts them (anchor 0, 0.99);
 # the other numbers are pixel positions on the 2060 x 2060 source canvas.
-vp <- val.prob(p_hat, y3, statloc = FALSE)
+vp <- val.prob(p_hat, y3, statloc = FALSE, legendloc = FALSE)
 dostats <- c("Dxy", "C (ROC)", "R2", "D", "U", "Q", "Brier", "Intercept",
              "Slope", "Emax", "E90", "Eavg", "S:z", "S:p")
 stopifnot(all(dostats %in% names(vp)))
 px_x <- function(p) grconvertX(p, "device", "user")
 px_y <- function(p) grconvertY(p, "device", "user")
-rect(px_x(458), px_y(1429), px_x(845), px_y(454), col = "white", border = NA)
+rect(px_x(458), px_y(1429), px_x(1050), px_y(454), col = "white", border = NA)  # widened: clear the nonparametric dots at the S:z row
 text(0, 0.99, paste(dostats, collapse = "\n"), adj = c(0, 1), cex = 0.7)
 vals <- format(round(vp[dostats], 3), trim = TRUE)
 # right-aligned at the width of one d.ddd value, so the digits line up in a
@@ -461,6 +473,9 @@ vals <- format(round(vp[dostats], 3), trim = TRUE)
 text(px_x(697) + strwidth("0.984", cex = 0.7), 0.99, paste(vals, collapse = "\n"),
      adj = c(1, 1), cex = 0.7)
 title("Calibration - GSE142025 (recalibrated)")
+legend("bottomright", legend = c("Ideal", "Logistic calibration", "Nonparametric"),
+       lty = c(1, 1, 3), lwd = c(6, 1, 1), col = c(gray(0.85), "black", "black"),
+       cex = 0.7, bty = "o", bg = "white", box.col = "white", inset = 0.02)
 dev.off()
 cat("Fig7B done; Eavg", vp["Eavg"], "Emax", vp["Emax"], "Brier", vp["Brier"], "\n")
 
@@ -577,13 +592,13 @@ np2 <- ggplot(umap_df, aes(UMAP1, UMAP2, color = PDK4_expr)) +
         plot.title = element_text(size = 9))
 np3 <- ggplot(pdk4_rates, aes(x = type, y = rate)) +
   geom_col(fill = "#E41A1C", width = 0.7) + theme_bw(base_size = 8) +
-  xlab(NULL) + ylab("Detection rate (%)") + ggtitle("PDK4 detection rate") +
+  xlab(NULL) + ylab("PDK4 detection rate (%)") + ggtitle("PDK4 detection rate") +
   labs(tag = "C") + theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8),
         plot.title = element_text(size = 9)) +
   ylim(0, 75)
 np4 <- ggplot(pdk2_rates, aes(x = type, y = rate)) +
   geom_col(fill = "#377EB8", width = 0.7) + theme_bw(base_size = 8) +
-  xlab(NULL) + ylab("Detection rate (%)") + ggtitle("PDK2 detection rate") +
+  xlab(NULL) + ylab("PDK2 detection rate (%)") + ggtitle("PDK2 detection rate") +
   labs(tag = "D") + theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8),
         plot.title = element_text(size = 9)) +
   ylim(0, 10)

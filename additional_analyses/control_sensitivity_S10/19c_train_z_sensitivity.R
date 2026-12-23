@@ -1,6 +1,6 @@
 # 19c_train_z_sensitivity.R ----
 # Sensitivity companion to the Fig7A scoring convention:
-# re-scores the four RNA validation cohorts with TRAINING-SET PDK2/PDK4-panel
+# re-scores the four non-FFPE external cohorts (three microarray, one RNA-seq) with TRAINING-SET PDK2/PDK4-panel
 # means and SDs for the z step (instead of the within-cohort z used by
 # 13_figures.R / Fig7A), keeping the frozen canonical coefficients.
 # Expected: cross-platform AUC degradation -- reported as-is; demonstrates

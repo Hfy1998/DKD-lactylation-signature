@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# NOTE: running this script writes full-rollup ESM_29/ESM_31 tables (1,687 and 1,108 rows);
+# the shipped tables are the finalized panel editions (38 rows: 36-node panel + PTGS2/NFE2L2;
+# 47 rows: glomerular panel) and are not reproduced by this script.
 # Assemble the submission supplementary tables ESM_29-ESM_34 from the module output
 # CSVs (run the three module pipelines first; see README). Cell text is preserved
 # verbatim; tables are merged by column-name union in first-seen order.
