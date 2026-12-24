@@ -1,9 +1,9 @@
 # 18_single_vs_signature.R ----
 # Single-gene versus signature analyses:
-#   Per-cohort AUCs of PDK2-only / PDK4-only / the two-gene signature + DeLong (signature vs PDK4);
+#   Per-cohort AUCs of PDK2-only / PDK4-only / the two-gene signature + DeLong (signature vs PDK4 and vs PDK2);
 #       also the median direction of PDK4/PDK2 (direct evidence for the compartment interpretation of the direction conflict)
 #   Exact binomial 95% CIs for the Table S29 sensitivity/specificity (in-sample optimal Youden cutoff, noted in the caption)
-#   Mean |rho| per cell type from immune_gene_corr (supports the "myeloid and T-helper" wording)
+#   Mean |rho| per cell type from immune_gene_corr
 suppressWarnings(suppressMessages({ library(data.table); library(pROC) }))
 hub <- readLines("results/hub_genes.txt")
 fm <- fread("results/frozen/final_model_coefficients.csv")
@@ -25,6 +25,7 @@ addrow <- function(label, e, yy, n_case, n_ctrl) {
   r_s <- roc(yy, s, quiet = TRUE); r4 <- roc(yy, p4o, quiet = TRUE)
   r2 <- roc(yy, p2, direction = "auto", quiet = TRUE)
   dl <- tryCatch(roc.test(r_s, r4, method = "delong")$p.value, error = function(e) NA)
+  dl2 <- tryCatch(roc.test(r_s, r2, method = "delong")$p.value, error = function(e) NA)
   i <<- i + 1
   row_out[[i]] <<- data.frame(
     cohort = label, n_case = n_case, n_ctrl = n_ctrl,
@@ -32,6 +33,7 @@ addrow <- function(label, e, yy, n_case, n_ctrl) {
     AUC_PDK4 = round(as.numeric(auc(r4)), 3), PDK4_dir = ifelse(m4v[1] < m4v[2], "down", "up"),
     AUC_PDK2 = round(as.numeric(auc(r2)), 3), PDK2_dir = ifelse(m2v[1] < m2v[2], "down", "up"),
     DeLong_sig_vs_PDK4 = ifelse(is.na(dl), NA, signif(dl, 3)),
+    DeLong_sig_vs_PDK2 = ifelse(is.na(dl2), NA, signif(dl2, 3)),
     PDK4_median_case = round(m4v[1], 2), PDK4_median_ctrl = round(m4v[2], 2),
     PDK2_median_case = round(m2v[1], 2), PDK2_median_ctrl = round(m2v[2], 2))
 }
@@ -62,13 +64,13 @@ p10 <- read.csv("data/GSE104948_pheno.csv", stringsAsFactors = FALSE)
 k6 <- p10$group %in% c("DN", "Control")
 addrow("GSE104948", e10[, k6, drop = FALSE], as.integer(p10$group[k6] == "DN"), sum(p10$group[k6] == "DN"), sum(p10$group[k6] == "Control"))
 m2 <- rbindlist(row_out)
-fwrite(m2, "results/revision/M2_single_vs_signature.csv")
-file.copy("results/revision/M2_single_vs_signature.csv",
-          "manuscript/supplement/TableS9_single_vs_signature.csv", overwrite = TRUE)
+fwrite(m2, "results/aux/single_vs_signature.csv")
+file.copy("results/aux/single_vs_signature.csv",
+          "results/supplement/TableS9_single_vs_signature.csv", overwrite = TRUE)
 print(m2)
 
 # Exact binomial CIs for Table S29
-youd <- fread("results/revision/M6_within_cohort_youden.csv")
+youd <- fread("results/aux/within_cohort_youden.csv")
 ci_row <- function(tab) {
   y <- as.integer(train_ph$group == "DN"); s <- sig(train_expr)
   r <- roc(y, s, quiet = TRUE); ci <- coords(r, "best", ret = c("sensitivity", "specificity"), best.method = "youden")
@@ -99,7 +101,7 @@ for (j in seq_len(nrow(youd))) {
     spec_CI = sprintf("%.2f-%.2f", bn$conf.int[1], bn$conf.int[2]))
 }
 m4 <- rbindlist(out)
-fwrite(m4, "results/revision/M4b_youden_ci.csv")
+fwrite(m4, "results/aux/youden_ci.csv")
 print(m4)
 
 # Mean |rho| per cell type

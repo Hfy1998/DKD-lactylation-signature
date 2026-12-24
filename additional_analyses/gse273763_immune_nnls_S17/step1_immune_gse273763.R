@@ -1,12 +1,12 @@
 # step1_immune_gse273763.R ----
 # Immune replication extended to GSE273763
 #   ssGSEA + Bindea 18 cell types (as in the main pipeline), two calibers: submitter-normalized matrix (primary) and counts -> log2CPM (sensitivity)
-#   Decision gate (anchor B): primary endpoint = macrophage DN-up with BH < 0.05 (family of 18); promotion criterion = endpoint met AND all-sample PDK2 x macrophage rho < 0, p < 0.05
+#   Summary criteria: macrophage DN-up with BH < 0.05 (family of 18) and all-sample PDK2 x macrophage rho < 0, p < 0.05
 #   Column-name cleaning: remove all whitespace (including internal), assert 63 samples
 #   Also exports the marker subset needed for the NNLS B-cell proxy (same gene set as the 2_cross_deconv reference)
 suppressWarnings(suppressMessages({ library(GSVA); library(data.table) }))
 set.seed(42)
-OUT <- "evidence_gain/4_new_cohort"
+OUT <- "results/aux/4_new_cohort"
 
 clean_cols <- function(m) { colnames(m) <- gsub("\\s+", "", colnames(m)); m }
 
@@ -76,9 +76,9 @@ run_ssgsea(norm, "submitter")
 run_ssgsea(cpm, "log2cpm")
 
 # Export the NNLS B-cell-proxy subset (marker genes + PDK genes, both calibers)
-# Note: step1b_immune_nnls_gate.py performs the equivalent computation in memory (422-marker reference evidence_gain/2_cross_deconv/
+# Note: step1b_immune_nnls_gate.py performs the equivalent computation in memory (422-marker reference results/aux/2_cross_deconv/
 #     ref_signature_marker_linear.csv); the combined marker list exported here is the one in 2x_myeloid_ref.
-markers <- read.csv("evidence_gain/2x_myeloid_ref/ref_marker_list_combined.csv", stringsAsFactors = FALSE)
+markers <- read.csv("results/aux/2x_myeloid_ref/ref_marker_list_combined.csv", stringsAsFactors = FALSE)
 mk <- unique(markers$gene)
 for (mobj in list(list(nm = "submitter", m = norm), list(nm = "log2cpm", m = cpm))) {
   hit <- intersect(union(mk, c("PDK2", "PDK4")), rownames(mobj$m))

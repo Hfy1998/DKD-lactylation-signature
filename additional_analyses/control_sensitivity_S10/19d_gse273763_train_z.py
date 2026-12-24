@@ -6,7 +6,7 @@
 # must reproduce the pipeline's assert-backed AUC 0.805.
 # Mirrors 13_figures.R L402-414 (matrix loading, labels, two-gene score) and
 # 19e_export_train_mean_sd.R (training z anchor). Run from the project root.
-# Output: results/revision/M5d_gse273763_train_z.csv
+# Output: results/aux/gse273763_train_z.csv
 import csv
 import gzip
 import os
@@ -65,7 +65,7 @@ rows.append(dict(feature="PDK2+PDK4 signature", AUC_within_z=round(auc_w, 3),
 # pipeline-level assert: within-z must reproduce the shipped 0.805
 assert abs(round(auc_w, 3) - 0.805) < 0.001, f"within-z AUC {auc_w:.4f} != 0.805"
 
-out = r'results\revision\M5d_gse273763_train_z.csv'
+out = r'results\aux\gse273763_train_z.csv'
 os.makedirs(os.path.dirname(out), exist_ok=True)
 with open(out, "w", encoding="utf-8", newline="") as f:
     w = csv.DictWriter(f, fieldnames=["feature", "AUC_within_z", "AUC_training_z", "delta"])

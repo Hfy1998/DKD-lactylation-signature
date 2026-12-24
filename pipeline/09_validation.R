@@ -299,7 +299,7 @@ s294 <- do.call(rbind, lapply(names(feats294), function(fname) {
   v <- as.numeric(feats294[[fname]])
   a <- as_trained_auc(v, y294)
   # asymptotic rank-sum test with continuity correction (scipy convention,
-  # as in the published table)
+  # as in Table 2)
   wt <- suppressWarnings(wilcox.test(v[y294 == 1], v[y294 == 0],
                                      exact = FALSE, correct = TRUE))
   data.frame(cohort = "GSE294519", n_dn = sum(y294 == 1), n_ctrl = sum(y294 == 0),

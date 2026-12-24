@@ -1,10 +1,10 @@
 # step1_annotate.R ----
 # GSE209781 (human DKD scRNA atlas, 3 DKD + 3 normal kidneys, 6 10x samples)
 # Goal: unpack -> standard Seurat QC/clustering (same parameters as the GSE131882 pipeline) -> cell-type annotation (13 kidney types + immune subtypes)
-# Outputs are written only to evidence_gain/2x_myeloid_ref/
+# Outputs are written only to results/aux/2x_myeloid_ref/
 suppressWarnings(suppressMessages({ library(Seurat); library(Matrix) }))
 set.seed(42)
-OUT <- "evidence_gain/2x_myeloid_ref"
+OUT <- "results/aux/2x_myeloid_ref"
 RAW <- file.path(OUT, "GSE209781_RAW.tar")
 stopifnot(file.exists(RAW))
 untar(RAW, exdir = file.path(OUT, "raw"))

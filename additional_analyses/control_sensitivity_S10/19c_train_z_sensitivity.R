@@ -8,7 +8,7 @@
 # Run inside the project root (same prerequisites as 13_figures.R:
 # data/GSE96804_expr_symbol.rds, data/GSE30528-*, GSE142025_*,
 # GSE104948_*, results/hub_genes.txt, results/frozen/final_model_coefficients.csv).
-# Output: results/revision/M5c_train_z_sensitivity.csv
+# Output: results/aux/train_z_sensitivity_rna.csv
 suppressWarnings(suppressMessages({ library(data.table); library(pROC) }))
 
 hub <- readLines("results/hub_genes.txt")
@@ -48,7 +48,7 @@ add_row <- function(cohort, y, s_w, s_t, note) {
 }
 
 # Training reference: within-z and training-z are the same vectors here --
-# kept as an internal consistency check.
+# kept alongside the training-anchor sensitivity results.
 train_ph <- read.csv("data/GSE96804_pheno.csv", stringsAsFactors = FALSE)
 y_tr <- as.integer(train_ph$group == "DN")
 add_row("Training_GSE96804", y_tr, score_within(train_expr), score_trainz(train_expr),
@@ -81,8 +81,8 @@ add_row("GSE104948_pooled", y10, score_within(e10), score_trainz(e10),
         "DN vs LD/HT/TN controls, both platforms")
 
 out <- rbindlist(res)
-fwrite(out, "results/revision/M5c_train_z_sensitivity.csv")
+fwrite(out, "results/aux/train_z_sensitivity_rna.csv")
 print(out)
-# sanity: training row must have identical AUCs under both conventions
+# training row: same AUC under both conventions
 stopifnot(abs(out$AUC_within_cohort_z[1] - out$AUC_training_z[1]) < 1e-6)
 cat("\nTRAINZ_DONE\n")

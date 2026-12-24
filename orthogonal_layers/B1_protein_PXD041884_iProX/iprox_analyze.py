@@ -17,7 +17,7 @@ deposited matrix are included as rows with detected=0 and flag 'absent'.
 Outputs (work folder):
   TableB1_iprox_panel.csv           deliverable panel table
   TableB1_iprox_global_context.csv  log2FC distribution context (>=50% detection both groups)
-  iprox_analysis_summary.txt        console capture for report writing
+  iprox_analysis_summary.txt        analysis summary log
 """
 import os
 import sys, io, re, json

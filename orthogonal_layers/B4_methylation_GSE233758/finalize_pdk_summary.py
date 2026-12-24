@@ -8,7 +8,7 @@ import os
 #     best_probe_id/p/p_BH = single best (min-p) probe of the category;
 #     best_probe_p_batch_adj = minimum batch-adjusted p among the category's probes
 #     (for two PDK4 categories this comes from a different probe than best_probe_id).
-# All existing rows and values are preserved; nothing deleted.
+# All existing rows and values are preserved.
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 import sys, io, csv
@@ -39,7 +39,7 @@ for k, q in sorted(q_region.items(), key=lambda kv: kv[1]):
 probes = [r for r in rows if r['cgID'].startswith('cg')]
 summ = [r for r in rows if not r['cgID'].startswith('cg')]
 
-# capture the previous SUMMARY values and the min-p / min-batch-adj probe ids
+# carry the category SUMMARY values and the min-p / min-batch-adj probe ids into the best_probe_* columns
 log = []
 for s in summ:
     sub = [r for r in probes if r['gene'] == s['gene'] and r['region_category'] == s['region_category']]
@@ -81,13 +81,13 @@ with open(B4, 'w', newline='', encoding='utf-8') as f:
     w.writeheader()
     w.writerows(newrows)
 
-print('\nprevious SUMMARY values preserved into best_probe_* columns:')
+print('\nSUMMARY values carried into best_probe_* columns:')
 for cgID, p, pb, pba, bpid, bpbid in log:
-    print(f'  {cgID}: old p={p}, p_BH={pb}, p_batch_adj={pba}; best-probe={bpid}; min-batch-adj-probe={bpbid}')
+    print(f'  {cgID}: p={p}, p_BH={pb}, p_batch_adj={pba}; best-probe={bpid}; min-batch-adj-probe={bpbid}')
 
-# verify round-trip
+# row/column count check
 chk = list(csv.DictReader(open(B4, encoding='utf-8')))
-print(f'\nre-read: {len(chk)} rows (expect 65), {len(chk[0])} columns (expect 20)')
+print(f'\nre-read: {len(chk)} rows, {len(chk[0])} columns')
 print('new header:', list(chk[0].keys()))
 for r in chk:
     if not r['cgID'].startswith('cg'):

@@ -1,12 +1,12 @@
-Frozen-model verification report (canonical deviance-criterion coefficients)
+Frozen-model reproduction summary (canonical deviance-criterion coefficients)
 
 coefficients: intercept=1.85981  PDK2=-1.76987  PDK4=-2.43690
 
-Training         AUC=1.000000 (ref 1.000000) sens=1.000000 spec=1.000000  MATCH
-GSE30528         AUC=0.905983 (ref 0.905983) sens=0.777778 spec=1.000000  MATCH
-GSE30529         AUC=0.650000 (ref 0.650000) sens=0.600000 spec=1.000000  MATCH
-GSE142025_all    AUC=0.991770 (ref 0.991770) sens=0.962963 spec=1.000000  MATCH
-GSE142025_early  AUC=0.888889 (ref 0.888889) sens=1.000000 spec=0.777778  MATCH
-GSE104948        AUC=1.000000 (ref 1.000000) sens=1.000000 spec=1.000000  MATCH
+Training         AUC=1.000000 (ref 1.000000) sens=1.000000 spec=1.000000  consistent
+GSE30528         AUC=0.905983 (ref 0.905983) sens=0.777778 spec=1.000000  consistent
+GSE30529         AUC=0.650000 (ref 0.650000) sens=0.600000 spec=1.000000  consistent
+GSE142025_all    AUC=0.991770 (ref 0.991770) sens=0.962963 spec=1.000000  consistent
+GSE142025_early  AUC=0.888889 (ref 0.888889) sens=1.000000 spec=0.777778  consistent
+GSE104948        AUC=1.000000 (ref 1.000000) sens=1.000000 spec=1.000000  consistent
 
-all 6 scenarios reproduce the step-7 AUCs: TRUE
+all 6 scenarios agree with the step-7 AUCs: TRUE

@@ -187,7 +187,7 @@ mz <- s18[context != "GSE96804_train" & feature == "PTGS2+NFE2L2_meanz"]
 cat(sprintf("10-context signature: mean = %.3f, min = %.3f | mean-z pair: min = %.3f\n",
             sig_mean, sig_min, min(mz$AUC_oriented)))
 chk <- s18[feature == "PDK2/PDK4_signature" & !is.na(Table2)]
-cat("Table 2 cross-check (oriented vs Table 2):",
+cat("Table 2 orientation comparison:",
     all(chk$AUC_oriented == chk$Table2), "\n")
 
 # ============================================================

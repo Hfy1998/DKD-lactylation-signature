@@ -8,13 +8,12 @@ s23-s28 and for the offline build of S26). Python 3.12 with pandas/NumPy/SciPy; 
 requests (B3), rdata (B4); see requirements.txt. Licensed under MIT (LICENSE).
 
 Each module folder holds the analysis scripts together with the frozen output tables
-they produced. `assemble_esm_tables.py` (package root) rebuilds the submission
+they produced. `assemble_esm_tables.py` (package root) rebuilds the
 supplementary tables S22–S26 (files ESM_29.csv–ESM_34.csv) from those outputs:
 ESM_30.csv and ESM_32.csv–ESM_34.csv rebuild byte-for-byte, while the shipped
-ESM_29.csv is the 38-row panel edition (the 36-node lactate-axis panel plus
-PTGS2 and NFE2L2) and ESM_31.csv is the 47-row glomerular-panel edition, of the
-full module rollups (1,687 and 1,108 rows). These panel editions were finalized
-at table finalization and are not produced by a script. The layers are analyzed as orthogonal evidence, not validation cohorts.
+ESM_29.csv (38 rows: 36-node lactate-axis panel plus PTGS2 and NFE2L2) and
+ESM_31.csv (47-row glomerular panel) are panel editions of the full module
+rollups (1,687 and 1,108 rows). The layers are analyzed as orthogonal evidence, not validation cohorts.
 
 ## B1_protein_PXD041884_iProX
 | Script | Role | Output |
@@ -35,7 +34,7 @@ at table finalization and are not produced by a script. The layers are analyzed 
 | s3_dnam_analysis.py | Per-probe OLS on M-values, region-level t tests, batch-adjusted sensitivity | probe_stats_raw.csv |
 | s4_snp_qc.py | SNP-overlap QC (dbSNP147 common, MAF>5%) | snp_flags.csv |
 | s5_make_table.py | Assemble TableB4_pdk_methylation (61 probes + SUMMARY rows, whose annotation sits in the `note` column); also writes region_level_stats.csv and probe_stats_snp_clean.csv | TableB4_pdk_methylation.csv (S25 core), region_level_stats.csv, probe_stats_snp_clean.csv |
-| finalize_pdk_summary.py | Restructure the SUMMARY rows into the self-documenting best-probe scheme shipped with the submission (run after s5) | TableB4_pdk_methylation.csv (final) |
+| finalize_pdk_summary.py | Restructure the SUMMARY rows into the self-documenting best-probe scheme shipped with the package (run after s5) | TableB4_pdk_methylation.csv (final) |
 | s6_replication.py | GSE145745 untreated-arm replication pipeline (identical M-value/OLS, own 61-probe BH) | TableB4_replication.csv (S25 replication block) |
 | s6b_region_repl.py | Region-level replication tests (console output; no file written) | — |
 | lrg_methylation_sweep.py | Axis-wide 171-gene promoter/body sweep (per-gene averaged beta, Wilcoxon, BH within class) | TableB4_lrg_list_methylation.csv (= S25 file-2 primary block) |
@@ -52,12 +51,12 @@ at table finalization and are not produced by a script. The layers are analyzed 
 | s34_build_table.py | Build the deliverable table from saved responses (no API calls) | TableB3_ilincs_reversers.csv (= S26; ESM_34) |
 
 `downloads/concordances_LIB_2.json` and `downloads/concordances_LIB_2_rankedNeg.json`
-(included, pre-placed) are the archived 3-November-2026 iLINCS API responses for the
+(included) are the archived 3-November-2026 iLINCS API responses for the
 LIB_2 library used by s23/s24/s28. The saved responses that s34 needs to build S26 without
 API calls are also included: `downloads/signaturemeta_all.json`,
 `downloads/concordances_LIB_5_final_fullDEG_rankedNeg.json` and
 `downloads/concordances_LIB_5_final_top600up_top150dn_rankedNeg.json`; with these three files
-s34 rebuilds TableB3_ilincs_reversers.csv byte-for-byte. Re-running the query itself (s22)
+s34 rebuilds TableB3_ilincs_reversers.csv from the saved responses. Re-running the query itself (s22)
 still needs the live API. clue.io retired January 2026; similarity = iLINCS weighted-KS
 concordance, not tau.
 
@@ -68,10 +67,12 @@ Place the inputs in each module folder (`downloads/` subdirectory unless noted),
 | Module | Inputs |
 |---|---|
 | B1 | PRIDE PXD041884: `downloads/Secocnd_Extraction_GPQ_Norm_TS_All_Peptides_FFPE_Protein_Rollup_Workbook.xlsx`, `downloads/Fritz_Acetyl_Quantitation_FFPE_Area2.xlsx`, 7 `downloads/*.pep.xml`; iProX IPX0003092000/PXD040617: `downloads_iprox/JTOM-2023-DN-Profiling.csv`, `downloads_iprox/iprox_IPX0003092000.xml` |
-| B4 | GEO `downloads/GSE233758_series_matrix.txt.gz`, `downloads/GSE145745_series_matrix.txt.gz`; Illumina EPIC annotation (Bioconductor `IlluminaHumanMethylationEPICanno.ilm10b4.hg19`) unpacked under `downloads/IlluminaHumanMethylationEPICanno.ilm10b4.hg19/data/` (incl. `SNPs.147CommonSingle.rda`); the LRG gene list as `ESM_4.csv` (this submission's supplementary material) in the module folder |
-| B3 | The full training DEG list as `ESM_3.csv` (this submission's supplementary material) in the module folder; live iLINCS API for s22/s24 (the saved responses needed by s23, s28 and s34 are included) |
+| B4 | GEO `downloads/GSE233758_series_matrix.txt.gz`, `downloads/GSE145745_series_matrix.txt.gz`; Illumina EPIC annotation (Bioconductor `IlluminaHumanMethylationEPICanno.ilm10b4.hg19`) unpacked under `downloads/IlluminaHumanMethylationEPICanno.ilm10b4.hg19/data/` (incl. `SNPs.147CommonSingle.rda`); the LRG gene list as `ESM_4.csv` (this package's supplementary material) in the module folder |
+| B3 | The full training DEG list as `ESM_3.csv` (this package's supplementary material) in the module folder; live iLINCS API for s22/s24 (the saved responses needed by s23, s28 and s34 are included) |
 
 Run order: B1 map_uniprot2 -> analyze_pxd041884 -> lactate_axis_panel -> acetylome_inventory ->
 pepxml_axis_psms -> iprox_analyze; B4 s0 -> s1 -> s2 -> s3 -> s4 -> s5 ->
 finalize_pdk_summary -> s6 -> s6b -> lrg sweeps; B3 s3 -> s22 -> s23 -> s24 -> s28 ->
 s34. Then `python assemble_esm_tables.py` rebuilds ESM_29-ESM_34.
+
+Module and script numbering follows the original analysis order (B1, B3, B4; there is no B2). In `TableB3_ilincs_reversers.csv`, `also_in_top120_alt_query` marks rows whose signature also appears in the results of the alternate LIB_5 query (top 600 up / top 150 down); the table itself is built from the full-DEG LIB_5 query.

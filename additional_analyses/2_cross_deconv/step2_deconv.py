@@ -76,7 +76,6 @@ F.to_csv(os.path.join(BASE, "deconv_fractions_all.csv"), index=False)
 tests = pd.DataFrame(test_rows)
 for coh in tests["cohort"].unique():
     m = tests["cohort"] == coh
-    tests.loc[m, "p_BH10"] = tests.loc[m, "p"].rank(method="average").mul(0)  # placeholder keep order
     n = int(m.sum())
     tests.loc[m, "p_BH10"] = tests.loc[m, "p"] * n / tests.loc[m, "p"].rank(method="average")
 tests["p_BH10"] = tests["p_BH10"].clip(upper=1.0).round(6)

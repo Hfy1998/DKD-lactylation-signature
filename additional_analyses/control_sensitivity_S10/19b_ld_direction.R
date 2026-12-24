@@ -11,10 +11,10 @@
 # the observed direction, and direction_reversed flags observed != training.
 # Run inside the project root (prerequisites: data/GSE104948-*_expr_symbol.rds,
 # results/hub_genes.txt, results/frozen/final_model_coefficients.csv).
-# Outputs: results/revision/M5b_gse104948_direction.csv; when the staged copy
-#          results/revision/ESM_13_in.csv is present, also writes
-#          results/revision/ESM_13_updated.csv (Table S10, ESM_13.csv;
-#          matched by comparison; pooled row keeps blank single-gene cells).
+# Outputs: results/aux/gse104948_direction.csv; when
+#          results/aux/ESM_13_in.csv is present, also writes the updated
+#          Table S10 (ESM_13.csv) to results/aux/ESM_13_updated.csv
+#          (matched by comparison; pooled row keeps blank single-gene cells).
 suppressWarnings(suppressMessages({ library(data.table); library(pROC) }))
 
 hub <- readLines("results/hub_genes.txt")
@@ -38,7 +38,7 @@ res <- list(); i <- 0
 add_dir <- function(label, e, case_idx, ctrl_idx, note) {
   es <- as.matrix(e[, c(case_idx, ctrl_idx), drop = FALSE])
   y <- c(rep(1, length(case_idx)), rep(0, length(ctrl_idx)))
-  # calibers (empirically verified: pROC direction=">" returns the AUC of the
+  # calibers (pROC direction=">" returns the AUC of the
   # "cases lower than controls" ordering, which IS the as-trained caliber --
   # training direction is PDK2/PDK4 down in DN):
   a4_at <- auc_hi(p_of(es, "PDK4"), y)
@@ -73,22 +73,19 @@ for (p in c("GPL22945", "GPL24120")) {
   cat(p, ": DN", length(dn), "LD", length(ld), "HT", length(ht), "TN", length(tn), "\n")
   if (length(ld) > 0) add_dir(paste0("DN_vs_LD_", p), e, dn, ld, "living-donor control (direction disclosure)")
   if (length(ht) > 0) add_dir(paste0("DN_vs_HT_", p), e, dn, ht, "hypertensive control (direction disclosure)")
-  if (length(tn) > 0) add_dir(paste0("DN_vs_TN_", p), e, dn, tn, "tumor-nephrectomy control (cross-check vs Table S18)")
+  if (length(tn) > 0) add_dir(paste0("DN_vs_TN_", p), e, dn, tn, "tumor-nephrectomy control (per-platform)")
 }
 
 out <- rbindlist(res)
-if (!dir.exists("results/revision")) dir.create("results/revision", recursive = TRUE)
-fwrite(out, "results/revision/M5b_gse104948_direction.csv")
+if (!dir.exists("results/aux")) dir.create("results/aux", recursive = TRUE)
+fwrite(out, "results/aux/gse104948_direction.csv")
 print(out)
 
-# ---- update the staged Table S10 copy (ESM_13.csv) when present: split the
+# ---- update the Table S10 copy (ESM_13.csv) when present: split the
 # per-gene AUC columns and add direction_reversed; matched by comparison;
-# pooled row keeps blank single-gene cells. NOTE: staged through ASCII
-# intermediate paths (results/revision/ESM_13_in.csv -> ESM_13_updated.csv)
-# because CJK paths are not representable in the R session's locale on this
-# machine; the caller copies the staged file to its destination. ----
-esm13_in <- "results/revision/ESM_13_in.csv"
-esm13_out <- "results/revision/ESM_13_updated.csv"
+# pooled row keeps blank single-gene cells. NOTE: inputs/outputs are under results/aux/ (ESM_13_in.csv -> ESM_13_updated.csv). ----
+esm13_in <- "results/aux/ESM_13_in.csv"
+esm13_out <- "results/aux/ESM_13_updated.csv"
 if (file.exists(esm13_in)) {
   e13 <- read.csv(esm13_in, stringsAsFactors = FALSE, check.names = FALSE)
   stopifnot("AUC_PDK4_as_trained" %in% names(e13), "PDK4_dir" %in% names(e13),
@@ -121,6 +118,6 @@ if (file.exists(esm13_in)) {
   print(e13[, c("comparison", "AUC_PDK4_as_trained", "AUC_PDK4_oriented", "PDK4_dir_observed",
                 "AUC_PDK2_as_trained", "AUC_PDK2_oriented", "PDK2_dir_observed", "direction_reversed")])
 } else {
-  cat("ESM_13 staging copy not found at", esm13_in, "- skipped Table S10 update\n")
+  cat("ESM_13 input not found at", esm13_in, "- skipped Table S10 update\n")
 }
 cat("\nDIRECTION_DONE\n")

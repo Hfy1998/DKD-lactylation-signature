@@ -1,7 +1,7 @@
 # 08_model_freeze.R ----
 # Freeze the final penalized model (canonical deviance-criterion coefficients),
-# export the frozen screening curves, verify that the frozen model reproduces
-# the step-7 AUCs in the six published verification scenarios, and run the
+# export the frozen screening curves, recompute the frozen model in the six
+# verification scenarios against the step-7 AUCs, and run the
 # 200-sample bootstrap optimism correction over the whole screening pipeline.
 # Outputs:
 #   results/frozen/lasso_curve.csv, svm_rfe_curve.csv, xgb_importance.csv,
@@ -103,7 +103,7 @@ bh_auc <- as.matrix(coef(
 # below pin the RNG stream to the state of the reference run (23-gene CV fit
 # -> full SVM-RFE ranking -> auxiliary fold draw -> hub-gene CV fit), so the
 # frozen coefficients and the bootstrap in section 6 reproduce the frozen fit
-# under the same package versions (regression lock: intercept 1.85981,
+# under the same package versions (reference coefficients: intercept 1.85981,
 # PDK2 -1.76987, PDK4 -2.43690; halts on environment drift).
 set.seed(42)
 cvcanon <- cv.glmnet(X, y, family = "binomial", alpha = 1, nfolds = 10)
@@ -199,7 +199,7 @@ fwrite(sel, "results/bootstrap/M4_selection_frequency.csv")
 cat("M4: corrected AUC =", round(m4$value[7], 3), "| optimism =", round(optimism, 3),
     "| PDK2+PDK4 replication rate =", round(mean(exact2[valid]), 2), "\n")
 
-# ========== 7) Verification of the frozen model against step 7 ==========
+# ========== 7) Frozen model recomputation against step 7 ==========
 auc_ref <- fread("results/AUC_summary.csv")
 scen <- list(
   list(key = "GSE96804_train", label = "Training",
@@ -252,12 +252,12 @@ for (s in scen) {
   lines <- c(lines, sprintf("%-16s AUC=%.6f (ref %.6f) sens=%.6f spec=%.6f  %s",
                             s$label, as.numeric(auc(r)), ref_auc,
                             unname(ci$sensitivity), unname(ci$specificity),
-                            ifelse(ok, "MATCH", "MISMATCH")))
+                            ifelse(ok, "consistent", "inconsistent")))
   yd <- rbind(yd, data.frame(cohort = s$key, AUC = as.numeric(auc(r)),
                              sensitivity = unname(ci$sensitivity),
                              specificity = unname(ci$specificity)))
 }
-lines <- c(lines, "", sprintf("all %d scenarios reproduce the step-7 AUCs: %s",
+lines <- c(lines, "", sprintf("all %d scenarios agree with the step-7 AUCs: %s",
                               length(oks), ifelse(all(oks), "TRUE", "FALSE")))
 writeLines(lines, "results/frozen/verify_report.txt")
 cat(paste(lines, collapse = "\n"), "\n")

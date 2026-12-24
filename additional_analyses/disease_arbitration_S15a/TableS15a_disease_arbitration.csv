@@ -4,7 +4,7 @@ median_score_DN_GPL24120,3.61,,,5,,descriptive
 median_score_HT_GPL24120,1.488,,,15,,descriptive
 median_score_LD_GPL24120,-9.43,,,3,,descriptive
 median_score_TN_GPL24120,0.333,,,2,,descriptive
-HT_vs_LD_GPL24120_PDK4,1,1,1,15,3,not cited in text; PDK4 single gene
+HT_vs_LD_GPL24120_PDK4,1,1,1,15,3,PDK4 single-gene AUC (HT-vs-LD comparison, GPL24120)
 score_vs_tub_GSE96804,-0.452,,,61,,P=0.0002948
 score_vs_fib_GSE96804,0.62,,,61,,P=2.104e-07
 score_vs_tub_GSE96804_DNonly,-0.383,,,41,,P=0.01393

@@ -57,8 +57,8 @@ podocyte_module,GSE104948_GPL22945,all-sample; all annotated tissue states,NPHS1
 podocyte_module,GSE104948_GPL22945,all-sample; all annotated tissue states,NPHS1;NPHS2;PODXL;SYNPO,PDK4,0.271,0.163,28,DN/TN/HT/LD pooled (as in 2.6 sensitivity analyses); partially reflects disease polarity; DN-only subset shown separately
 podocyte_module,GSE104948_GPL24120,all-sample; all annotated tissue states,NPHS1;NPHS2;PODXL;SYNPO,score,-0.13,0.534,25,DN/TN/HT/LD pooled (as in 2.6 sensitivity analyses); disease polarity dominates; not localization evidence
 podocyte_module,GSE104948_GPL24120,all-sample; all annotated tissue states,NPHS1;NPHS2;PODXL;SYNPO,PDK4,0.408,0.0441,25,DN/TN/HT/LD pooled (as in 2.6 sensitivity analyses); partially reflects disease polarity; DN-only subset shown separately
-cytokine_panel,GSE142025,group-difference (Wilcoxon),NLRP3,median_DN_minus_Ctrl,1.143,0.00873,27,"not cited in text (significant in replication only); n = DN-side sample size (Wilcoxon two-sided, control side per cohort)"
-cytokine_panel,GSE96804,group-difference (Wilcoxon),NLRP3,median_DN_minus_Ctrl,0.033,0.362,41,"not cited in text (significant in replication only); n = DN-side sample size (Wilcoxon two-sided, control side per cohort)"
+cytokine_panel,GSE142025,group-difference (Wilcoxon),NLRP3,median_DN_minus_Ctrl,1.143,0.00873,27,"significant in the replication cohort only; n = DN-side sample size (Wilcoxon two-sided, control side per cohort)"
+cytokine_panel,GSE96804,group-difference (Wilcoxon),NLRP3,median_DN_minus_Ctrl,0.033,0.362,41,"significant in the replication cohort only; n = DN-side sample size (Wilcoxon two-sided, control side per cohort)"
 cytokine_panel,GSE96804,within-DKD (full-cohort scoring),IL6,score,0.158,0.324,41,score from full-cohort standardization; DN subset used for correlation
 cytokine_panel,GSE96804,within-DKD (full-cohort scoring),IL6,PDK2,-0.069,0.669,41,score from full-cohort standardization; DN subset used for correlation
 cytokine_panel,GSE96804,within-DKD (full-cohort scoring),IL6,PDK4,0,0.999,41,score from full-cohort standardization; DN subset used for correlation

@@ -1,5 +1,5 @@
 # 48_gse273763_s17.py ----
-# Full PDK x 18-cell-type correlation table for the mandatory S17 immune report (both normalizations x all-sample/DN-only, with p values)
+# Full PDK x 18-cell-type correlation table for the S17 immune table (both normalizations x all-sample/DN-only, with p values)
 import gzip, os
 import numpy as np, pandas as pd
 from scipy.stats import spearmanr

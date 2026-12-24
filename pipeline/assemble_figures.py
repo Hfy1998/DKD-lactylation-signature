@@ -29,9 +29,9 @@ def save_tif(im, name, dpi=(600, 600)):
 
 def stack(ims, target_w=None, gap=80, resize_after=False):
     # target_w = None aligns all panels to the narrowest one; an explicit
-    # width (4110 px = 174 mm at 600 dpi) matches the submission figures.
+    # width (4110 px = 174 mm at 600 dpi) matches the figure canvases.
     # resize_after=True stacks at native width first and rescales the whole
-    # canvas afterwards (reproduces the submission Fig8 assembly).
+    # canvas afterwards.
     if resize_after:
         canvas = stack(ims, target_w=None, gap=gap)
         if target_w is None or canvas.width == target_w:
@@ -55,13 +55,13 @@ def stack(ims, target_w=None, gap=80, resize_after=False):
 save_tif(load("Fig1_flowchart.png"), "Fig1_flowchart.tif")
 
 # Fig 2: PCA/volcano (A|B) on top, heatmap (C) below; stacked at the panels'
-# native width (1800) and rescaled to the 4110-px submission canvas.
-A = load("Fig2AB_pca_volcano_rev.png")
-C = load("Fig2C_heatmap_rev.png")
+# native width (1800) and rescaled to the 4110-px canvas.
+A = load("Fig2AB_pca_volcano.png")
+C = load("Fig2C_heatmap.png")
 save_tif(stack([A, C], target_w=4110, gap=0, resize_after=True), "Fig2_pca_volcano_heatmap.tif")
 
 # Fig 3: WGCNA panels
-save_tif(load("Fig3_wgcna_rev.png"), "Fig3_wgcna.tif")
+save_tif(load("Fig3_wgcna.png"), "Fig3_wgcna.tif")
 
 # Fig 4: Venn (A) over candidate bar (B); panels auto-cropped to content
 # (the renderer leaves large white margins that would otherwise exceed the
@@ -80,23 +80,23 @@ def autocrop(im, pad=24):
 def fig4a():
     # drop the native letter tag zone (the lettering pass adds its own 'a')
     # together with the blank band above the venn body
-    im = load("Fig4A_venn_rev.png")
+    im = load("Fig4A_venn.png")
     ImageDraw.Draw(im).rectangle([0, 0, 600, 420], fill=(255, 255, 255))
     return autocrop(im, pad=24)
 
-save_tif(stack([fig4a(), autocrop(load("Fig4B_bar_rev.png"))],
+save_tif(stack([fig4a(), autocrop(load("Fig4B_bar.png"))],
                target_w=4110, gap=60), "Fig4_candidates.tif")
 
 # Fig 5: enrichment panels
-save_tif(load("Fig5_enrichment_rev.png"), "Fig5_enrichment.tif")
+save_tif(load("Fig5_enrichment.png"), "Fig5_enrichment.tif")
 
 # Fig 6: ML screening grid
-save_tif(load("Fig6_ml_screening_rev.png"), "Fig6_ml_screening.tif")
+save_tif(load("Fig6_ml_screening.png"), "Fig6_ml_screening.tif")
 
 # Fig 7: validation ROC (A) on top, calibration (B) | DCA (C) below.
 # The C panel title is drawn on the final canvas so that it matches B's
 # rendered size after resizing.
-A7 = load("Fig7A_validation_roc_rev.png")
+A7 = load("Fig7A_validation_roc.png")
 B7 = load("Fig7B_calibration_GSE142025.png")
 C7 = load("Fig7C_dca_GSE142025.png")
 cdraw = ImageDraw.Draw(C7)
@@ -144,10 +144,10 @@ draw.text((half + gap + 24, yB + 20), "C", fill=(0, 0, 0), font=tag_font)
 save_tif(canvas, "Fig7_validation.tif")
 
 # Fig 8: immune boxplots (A) over correlation heatmap (B)
-save_tif(stack([load("Fig8A_immune_box_rev.png"), load("Fig8B_corr_rev.png")],
+save_tif(stack([load("Fig8A_immune_box.png"), load("Fig8B_corr.png")],
                target_w=4110, resize_after=True), "Fig8_immune.tif")
 
 # Fig 9: snRNA localization
-save_tif(load("Fig9_scrna_localization_rev.png"), "Fig9_scrna_localization.tif")
+save_tif(load("Fig9_scrna_localization.png"), "Fig9_scrna_localization.tif")
 
 print("\nASSEMBLY_DONE")

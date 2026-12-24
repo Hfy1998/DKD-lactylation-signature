@@ -2,12 +2,12 @@
 # Render the nine main figures (600 dpi PNG panels, 174 mm width) from the
 # frozen results of steps 3-12. TIFF assembly is done afterwards by
 # assemble_figures.py, panel lettering by 14_standardize_letters.py.
-# Outputs (all in figures/): Fig1_flowchart.png, Fig2AB_pca_volcano_rev.png,
-#   Fig2C_heatmap_rev.png, Fig3_wgcna_rev.png, Fig4A_venn_rev.png,
-#   Fig4B_bar_rev.png, Fig5_enrichment_rev.png, Fig6_ml_screening_rev.png,
-#   Fig7A_validation_roc_rev.png, Fig7B_calibration_GSE142025.png,
-#   Fig7C_dca_GSE142025.png, Fig8A_immune_box_rev.png, Fig8B_corr_rev.png,
-#   Fig9_scrna_localization_rev.png
+# Outputs (all in figures/): Fig1_flowchart.png, Fig2AB_pca_volcano.png,
+#   Fig2C_heatmap.png, Fig3_wgcna.png, Fig4A_venn.png,
+#   Fig4B_bar.png, Fig5_enrichment.png, Fig6_ml_screening.png,
+#   Fig7A_validation_roc.png, Fig7B_calibration_GSE142025.png,
+#   Fig7C_dca_GSE142025.png, Fig8A_immune_box.png, Fig8B_corr.png,
+#   Fig9_scrna_localization.png
 
 suppressWarnings(suppressMessages({
   library(data.table); library(ggplot2); library(ggrepel); library(patchwork)
@@ -65,7 +65,7 @@ box_at(15.5, 13.5, 30, 12.6, paste0(
   "ROC: all cohorts\n",
   "Calibration/DCA: GSE142025+GSE273763"), "#FCE4EC", cex = 0.70, ty = -0.14)
 box_at(50.5, 14, 24, 6, "snRNA-seq localization\n(GSE131882; 29,048 nuclei)", "#FCE4EC")
-box_at(84, 14, 25, 8, "Immune infiltration\nssGSEA (18 cell types)\nGSE142025 replication\nGSE273763 (FFPE): Suppl. S17", "#FCE4EC", cex = 0.75)
+box_at(84, 14, 25, 8, "Immune infiltration\nssGSEA (18 cell types)\nGSE142025; GSE273763 (FFPE):\nSupplementary Table S17", "#FCE4EC", cex = 0.75)
 box_at(48.5, 1.5, 55, 6, "Candidate lactate\u2013lactylation-axis readout for DKD", "#D1C4E9", 0.9)
 
 arr(21, 53.2, 21, 47.6);        text(22.3, 50.4, "training", cex = 0.58, adj = c(0, -0.2))
@@ -128,7 +128,7 @@ p2 <- ggplot(vol, aes(logFC, neglog10, color = sig)) +
   theme(legend.position = "bottom", plot.title = element_text(size = 10)) +
   scale_x_continuous(breaks = -4:4, limits = c(-4.5, 4.5)) +
   scale_y_continuous(limits = c(0, vol_ymax * 1.25))
-ggsave(file.path(fig_dir, "Fig2AB_pca_volcano_rev.png"), p1 | p2,
+ggsave(file.path(fig_dir, "Fig2AB_pca_volcano.png"), p1 | p2,
        width = 6.85, height = 3.0, dpi = 600, device = png_dev)
 cat("Fig2AB done\n")
 
@@ -144,7 +144,7 @@ mat <- t(scale(t(train_expr[top50$gene, ])))
 ha <- HeatmapAnnotation(Group = train_ph$group,
                         col = list(Group = c(Control = "#2166AC", DN = "#B2182B")))
 col_fun <- colorRamp2(c(-2, 0, 2), c("#2166AC", "white", "#B2182B"))
-png(file.path(fig_dir, "Fig2C_heatmap_rev.png"),
+png(file.path(fig_dir, "Fig2C_heatmap.png"),
     width = 4110, height = 3660, res = 600)
 draw(Heatmap(mat, name = "z-score", col = col_fun, top_annotation = ha,
              show_column_names = FALSE, row_names_gp = gpar(fontsize = 8),
@@ -187,7 +187,7 @@ fp2 <- ggplot(mt, aes(x = "DN", y = module, fill = r)) +
   ggtitle("Module-trait correlations") +
   theme(axis.text.x = element_text(size = 8), panel.grid = element_blank(),
         plot.title = element_text(size = 10), legend.key.height = unit(0.8, "cm"))
-grDevices::png(file.path(fig_dir, "Fig3_wgcna_rev.png"),
+grDevices::png(file.path(fig_dir, "Fig3_wgcna.png"),
                width = 6.85, height = 3.26, units = "in", res = 600)
 print(fp1 + fp2 + plot_layout(widths = c(1, 1.15)))
 grDevices::dev.off()
@@ -207,7 +207,7 @@ venn_list <- list(
   `DEGs (2645)` = deg_genes,
   `Modules (4210)` = mod_genes)
 futile.logger::flog.threshold(futile.logger::ERROR, name = "VennDiagramLogger")
-png(file.path(fig_dir, "Fig4A_venn_rev.png"),
+png(file.path(fig_dir, "Fig4A_venn.png"),
     width = 4110, height = 2700, res = 600)
 v <- venn.diagram(venn_list, filename = NULL,
                   fill = c("#F4B183", "#9DC3E6", "#C5E0B4"), alpha = .55,
@@ -241,7 +241,7 @@ p_bar <- ggplot(cd, aes(reorder(gene, logFC), logFC, fill = LRG_sources)) +
   scale_y_continuous(breaks = -3:1, limits = c(-3.5, 1.2)) +
   theme(legend.position = "bottom", legend.text = element_text(size = 8),
         axis.title = element_text(size = 9))
-ggsave(file.path(fig_dir, "Fig4B_bar_rev.png"), p_bar,
+ggsave(file.path(fig_dir, "Fig4B_bar.png"), p_bar,
        width = 6.85, height = 4.6, dpi = 600, device = png_dev)
 cat("Fig4 done\n")
 
@@ -279,7 +279,7 @@ fp3 <- ggplot(topg, aes(NES, lab)) +
   theme_bw(base_size = 8) + ylab(NULL) +
   ggtitle("GSEA (Reactome, top 4 up- and top 4 down-regulated)") + labs(tag = "C") +
   theme(axis.title = element_text(size = 9))
-grDevices::png(file.path(fig_dir, "Fig5_enrichment_rev.png"),
+grDevices::png(file.path(fig_dir, "Fig5_enrichment.png"),
                 width = 6.85, height = 9.15, units = "in", res = 600)
 print(fp1 / fp2 / fp3 + plot_layout(heights = c(1, 1, .8)))
 grDevices::dev.off()
@@ -350,8 +350,7 @@ best_df <- data.frame(gene = present, fpr = 1 - best_pts$specificity,
 best_df$auc <- sapply(present, function(g) as.numeric(auc(rocs[[g]])))
 lab_ord <- best_df[order(-best_df$auc), ]
 rows_y <- c(0.30, 0.235, 0.17, 0.105, 0.04)[seq_len(nrow(lab_ord))]
-# 0.365: clearance to the panel's right border at the 174 mm canvas (the
-# 0.42 slot left the trailing "0" of the longest label under the border)
+# 0.365: clearance to the panel's right border at the 174 mm canvas
 x0 <- 0.365
 lab_df <- data.frame(gene = lab_ord$gene, auc = lab_ord$auc,
                      lx = x0, ly = rows_y)
@@ -369,7 +368,7 @@ mp5 <- ggplot(roc_df, aes(fpr, tpr, color = gene, linetype = gene)) +
   theme_bw(base_size = 8) + xlab("1 \u2212 Specificity") + ylab("Sensitivity") +
   ggtitle("Single-gene ROC (training)") + labs(tag = "E") +
   theme(plot.title = element_text(size = 10))
-grDevices::png(file.path(fig_dir, "Fig6_ml_screening_rev.png"),
+grDevices::png(file.path(fig_dir, "Fig6_ml_screening.png"),
                 width = 6.85, height = 6.0, units = "in", res = 600)
 print((mp1 | mp2 | mp3) / (mp4 | mp5))
 grDevices::dev.off()
@@ -437,7 +436,7 @@ p7 <- ggroc(roc_list, linewidth = .65) +
   theme_bw(base_size = 8) + coord_equal() +
   labs(color = NULL) +
   theme(legend.position = "bottom", legend.text = element_text(size = 8), plot.title = element_text(size = 10))
-grDevices::png(file.path(fig_dir, "Fig7A_validation_roc_rev.png"),
+grDevices::png(file.path(fig_dir, "Fig7A_validation_roc.png"),
                 width = 6.85, height = 5.6, units = "in", res = 600)
 print(p7)
 grDevices::dev.off()
@@ -460,12 +459,11 @@ png(file.path(fig_dir, "Fig7B_calibration_GSE142025.png"),
 # on an opaque background. Labels sit where rms puts them (anchor 0, 0.99);
 # the other numbers are pixel positions on the 2060 x 2060 source canvas.
 vp <- val.prob(p_hat, y3, statloc = FALSE, legendloc = FALSE)
-dostats <- c("Dxy", "C (ROC)", "R2", "D", "U", "Q", "Brier", "Intercept",
-             "Slope", "Emax", "E90", "Eavg", "S:z", "S:p")
+dostats <- c("Brier", "Intercept", "Slope", "Emax", "Eavg", "S:p")
 stopifnot(all(dostats %in% names(vp)))
 px_x <- function(p) grconvertX(p, "device", "user")
 px_y <- function(p) grconvertY(p, "device", "user")
-rect(px_x(458), px_y(1429), px_x(1050), px_y(454), col = "white", border = NA)  # widened: clear the nonparametric dots at the S:z row
+rect(px_x(458), px_y(1429), px_x(1050), px_y(454), col = "white", border = NA)  # white panel behind the statistics block
 text(0, 0.99, paste(dostats, collapse = "\n"), adj = c(0, 1), cex = 0.7)
 vals <- format(round(vp[dostats], 3), trim = TRUE)
 # right-aligned at the width of one d.ddd value, so the digits line up in a
@@ -529,6 +527,7 @@ ann8 <- data.frame(cell = factor(sig_cells, levels = sig_cells), lab = starvec[s
 p8a <- ggplot(dfi, aes(cell, score, fill = group)) +
   geom_boxplot(outlier.size = .4, linewidth = .3) +
   geom_text(data = ann8, aes(x = cell, y = score, label = lab), size = 2.9, inherit.aes = FALSE) +
+  scale_x_discrete(labels = function(x) gsub("_", " ", x)) +
   scale_fill_manual(values = c(Control = "#2166AC", DN = "#B2182B")) +
   theme_bw(base_size = 8) + xlab(NULL) + ylab("ssGSEA score") +
   ggtitle(sprintf("Immune infiltration (significant cells, n = %d of 18; BH across 18 tests)",
@@ -537,7 +536,7 @@ p8a <- ggplot(dfi, aes(cell, score, fill = group)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8),
         legend.position = "bottom", legend.title = element_text(size = 8),
         legend.text = element_text(size = 8), plot.title = element_text(size = 10))
-ggsave(file.path(fig_dir, "Fig8A_immune_box_rev.png"), p8a, width = 6.85, height = 4.5,
+ggsave(file.path(fig_dir, "Fig8A_immune_box.png"), p8a, width = 6.85, height = 4.5,
        dpi = 600, device = png_dev)
 
 immune_corr <- read.csv("results/immune_gene_corr.csv", stringsAsFactors = FALSE,
@@ -546,7 +545,7 @@ stopifnot(is.character(immune_corr$gene))
 cm <- as.matrix(immune_corr[, setdiff(colnames(immune_corr), c("gene", "Normal_mucosa"))])
 rownames(cm) <- immune_corr$gene
 col_fun2 <- colorRamp2(c(-.6, 0, .6), c("#2166AC", "white", "#B2182B"))
-png(file.path(fig_dir, "Fig8B_corr_rev.png"),
+png(file.path(fig_dir, "Fig8B_corr.png"),
     width = 4110, height = 2640, res = 600)
 draw(Heatmap(cm, name = "Spearman rho", col = col_fun2,
              heatmap_legend_param = list(title_gp = gpar(fontsize = 8),
@@ -602,7 +601,7 @@ np4 <- ggplot(pdk2_rates, aes(x = type, y = rate)) +
   labs(tag = "D") + theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8),
         plot.title = element_text(size = 9)) +
   ylim(0, 10)
-ggsave(file.path(fig_dir, "Fig9_scrna_localization_rev.png"), (np1 | np2) / (np3 | np4),
+ggsave(file.path(fig_dir, "Fig9_scrna_localization.png"), (np1 | np2) / (np3 | np4),
        width = 6.85, height = 5.5, dpi = 600, device = png_dev)
 cat("Fig9 done\n")
 

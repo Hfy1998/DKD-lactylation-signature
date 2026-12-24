@@ -39,7 +39,7 @@ Random seed = 42 throughout. Each step checks for its output before running; del
 | 13 | `13_figures.R` | All 9 figure canvases (600 dpi PNG panels) |
 | — | `assemble_figures.py` | TIFF assembly (174 mm width) |
 | 14 | `14_standardize_letters.py` | Standard panel lettering on the TIFFs |
-| 15 | `15_strip_panel_titles.py` | Erase renderer titles duplicated by the figure legends (submission pass) |
+| 15 | `15_strip_panel_titles.py` | Erase renderer titles duplicated by the figure legends (panel-title removal step) |
 
 ## Data
 
@@ -61,7 +61,7 @@ Random seed = 42 throughout. Each step checks for its output before running; del
 - `results/frozen/final_model_coefficients.csv` — frozen model (intercept, PDK2, PDK4)
 - `results/frozen/verify_report.txt` — AUC / sensitivity / specificity verification
 - `results/hub_genes.txt` — 5 hub genes
-- `results/supplement/` — named supplementary-table copies: `TableS5_training_cutoff_transfer.csv` (submitted as Table S5), `TableS16_gse273763_calibration_dual.csv` (Table S16), and the full proteome tables `TableS22_FFPE_proteome_full.csv` / `TableS24_glomerular_proteome_full.csv` (the submitted Tables S22 / S24 carry the panel rows)
-- `figures/*.tif` — 9 publication-ready figure canvases (in-panel titles erased by the step-15 submission pass)
+- `results/supplement/` — named supplementary-table copies: `TableS5_training_cutoff_transfer.csv` (Table S5), `TableS16_gse273763_calibration_dual.csv` (Table S16), and the full proteome tables `TableS22_FFPE_proteome_full.csv` / `TableS24_glomerular_proteome_full.csv` (produced in code_repo_B/B1, not by this pipeline; Tables S22 / S24 carry the panel rows; these supplementary-table copies are in the GitHub mirror under pipeline/results/supplement/, not in this zip)
+- `figures/*.tif` — 9 publication-ready figure canvases (in-panel titles erased by the step-15 panel-title removal step)
 
 Exploratory sensitivity analyses (S9, S10, S15a/b, S17, DeLong comparisons, head-to-head paired bootstrap) ship with their frozen outputs in `additional_analyses/` (see its README); they are not part of the one-command pipeline.

@@ -1,10 +1,10 @@
 # step1_extract.R ----
-# run with cwd = project root; relative paths only (ASCII-safe)
+# run with cwd = project root; relative paths only
 suppressWarnings(suppressMessages({ library(Seurat); library(Matrix) }))
 set.seed(42)
-OUT <- "evidence_gain/2_cross_deconv"
+OUT <- "results/aux/2_cross_deconv"
 
-merged <- readRDS("results/revision/GSE131882_seurat_annotated.rds")
+merged <- readRDS("results/aux/GSE131882_seurat_annotated.rds")
 ct <- as.character(merged$celltype); gp <- as.character(merged$group)
 cat("== snRNA celltype x group ==\n"); print(table(ct, gp))
 

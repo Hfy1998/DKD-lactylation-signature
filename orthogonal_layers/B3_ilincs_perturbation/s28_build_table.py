@@ -50,7 +50,7 @@ print('LIB_5 variant A (top600up/top150dn) neg rows:', len(lib5_A))
 print('LIB_5 variant B (full DEG)          neg rows:', len(lib5_B))
 print('LIB_2 neg rows:', len(lib2))
 
-# ---- per-compound aggregation for LIB_5 variant A (primary) ----
+# ---- per-compound aggregation for the short LIB_5 query (top 600 up / top 150 down) ----
 def agg(rows):
     by_compound = {}
     for r in rows:

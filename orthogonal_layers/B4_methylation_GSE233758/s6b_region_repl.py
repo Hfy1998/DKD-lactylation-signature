@@ -13,7 +13,6 @@ for gene in ('PDK2', 'PDK4'):
         if len(g) == 0:
             continue
         db = g.delta_beta.mean()
-        tt = stats.ttest_ind(g.Mvalue_logFC, 0)  # placeholder not used; report mean only
         npos = int((g.delta_beta > 0).sum())
         print(f'{gene} {cat}: k={len(g)} mean_db={db:+.4f} range=[{g.delta_beta.min():+.4f},{g.delta_beta.max():+.4f}] '
               f'min_p={g.p.min():.4g} min_BH={g.p_BH.min():.4g} pos={npos}/{len(g)} '

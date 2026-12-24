@@ -74,8 +74,8 @@ pool <- function(grp1, grp2, label, note) {
 pool("DN", "LD_", "DN_vs_LD_pooled", "living-donor control (pooled, per-platform z)")
 pool("DN", "HT", "DN_vs_HT_pooled", "hypertensive disease control (pooled, per-platform z)")
 out <- rbindlist(res)
-fwrite(out, "results/revision/M5_gse104948_control_sensitivity.csv")
-file.copy("results/revision/M5_gse104948_control_sensitivity.csv",
-          "manuscript/supplement/TableS10_control_sensitivity.csv", overwrite = TRUE)
+fwrite(out, "results/aux/gse104948_control_sensitivity.csv")
+file.copy("results/aux/gse104948_control_sensitivity.csv",
+          "results/supplement/TableS10_control_sensitivity.csv", overwrite = TRUE)
 print(out)
 cat("\nLD_SENSITIVITY_DONE\n")

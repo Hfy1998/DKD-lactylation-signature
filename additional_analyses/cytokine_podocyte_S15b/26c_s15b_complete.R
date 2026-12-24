@@ -2,7 +2,7 @@
 # Complete S15b evidence-base analyses (cytokine axis + podocyte modules).
 #   - cytokine panel: replication-cohort within-DKD rows for IL6/IL1B (TNF absent) with all readouts
 #   - p values for ALL readouts (score/PDK2/PDK4; podocyte PDK4/score) in every context
-# Output: results/revision/M9c_s15b_complete.csv (tidy, pure CSV)
+# Output: results/aux/s15b_complete.csv (tidy, pure CSV)
 suppressWarnings(suppressMessages({ library(data.table) }))
 set.seed(42)
 
@@ -53,10 +53,6 @@ run_podo <- function(cohort, ctx, e, is_dn = NULL, note = "") {
   for (rd in c("score", "PDK4")) {
     y <- if (rd == "score") sc_i else as.numeric(e[rd, idx])
     nt <- note
-    if (rd == "score") nt <- paste0(note, ifelse(note == "", "", "; "),
-                                    "disease polarity dominates; not localization evidence")
-    if (rd == "PDK4" && is.null(is_dn)) nt <- paste0(note, ifelse(note == "", "", "; "),
-                                    "partially reflects disease polarity; DN-only subset shown separately")
     addrow(analysis = "podocyte_module", cohort = cohort, context = ctx,
            feature = paste(avail, collapse = ";"), readout = rd,
            value = round(rho(y, pm), 3), p = signif(rhop(y, pm), 3),
@@ -69,9 +65,9 @@ te <- readRDS("data/GSE96804_expr_symbol.rds")
 ph <- read.csv("data/GSE96804_pheno.csv", stringsAsFactors = FALSE)
 dn <- ph$group == "DN"
 run_cyto("GSE96804", "all-sample", as.matrix(te))
-run_cyto("GSE96804", "DN-only (subset-z)", as.matrix(te[, dn]), note = "subset-internal z")
+run_cyto("GSE96804", "DN-only (subset-z)", as.matrix(te[, dn]), note = "z-standardized within DN subset")
 run_podo("GSE96804", "all-sample", as.matrix(te))
-run_podo("GSE96804", "DN-only", as.matrix(te[, dn]), note = "polarity-minimal read-out")
+run_podo("GSE96804", "DN-only", as.matrix(te[, dn]), note = "DN-only subset; z-standardized within DN subset")
 
 # replication
 e14 <- readRDS("data/GSE142025_expr.rds")
@@ -87,7 +83,7 @@ e14k <- as.matrix(e14[, keep])
 is_dn14 <- p14$group[keep] != "Control"
 run_cyto("GSE142025", "all-sample", e14k)
 run_cyto("GSE142025", "within-DKD (full-cohort scoring)", e14k, is_dn14,
-         note = "score from full-cohort standardization; subset used for correlation")
+         note = "full-cohort z standardization; correlation computed within DN subset")
 run_podo("GSE142025", "all-sample", e14k)
 
 # glomerular validation cohorts
@@ -102,11 +98,11 @@ for (p in c("GPL22945", "GPL24120")) {
   gp <- sub("^[A-Z][0-9]+-Glom-", "", sub("[0-9]+$", "", ttlp))
   idx <- which(gp %in% c("DN", "TN", "HT", "LD_"))
   run_podo(paste0("GSE104948_", p), "all-sample; all annotated tissue states", as.matrix(ep[, idx]),
-           note = "DN/TN/HT/LD pooled (as in 2.6 sensitivity analyses)")
+           note = "pooled DN/TN/HT/LD (same subset as Section 2.6 sensitivity analyses)")
 }
 
 outdf <- rbindlist(out, fill = TRUE)
-fwrite(outdf, "results/revision/M9c_s15b_complete.csv")
+fwrite(outdf, "results/aux/s15b_complete.csv")
 print(outdf[analysis == "cytokine_panel" & context != "all-sample" & cohort == "GSE142025"])
 print(outdf[analysis == "podocyte_module"])
 cat("\nS15B_COMPLETE_DONE\n")

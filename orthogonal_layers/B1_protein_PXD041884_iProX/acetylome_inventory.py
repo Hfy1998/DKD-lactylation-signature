@@ -1,7 +1,7 @@
 """B1 analysis: acetylome landscape — Fritz_Acetyl_Quantitation_FFPE_Area2.xlsx.
 
 289 acetyl-lysine peptides quantified per-sample (DKD n=5 vs control n=7, acetyl-IP
-fraction). Never differentially analyzed before (only searched for 4 candidates).
+fraction).
 Extracts per-site DKD-vs-control differences on BOTH deposited normalization scales
 (Procal-normalized primary; total-protein-adjusted secondary).
 Output: TableB1_acetylome_inventory.csv (all sites + stats + pathway flags)
@@ -165,7 +165,7 @@ print('=== pathway coverage of the 289 acetyl sites ===')
 print(tab.groupby('pathway').size().sort_values(ascending=False).to_string())
 
 print()
-print('=== PDH-complex / LDH acetyl sites (the specific ask) ===')
+print('=== PDH-complex / LDH acetyl sites ===')
 focus = tab[tab.pathway.isin(['PDH_complex', 'LDH'])]
 if len(focus) == 0:
     print('NONE quantified')

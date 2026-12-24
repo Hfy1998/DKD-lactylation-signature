@@ -3,9 +3,9 @@
 # Outputs: combined marker reference matrix, type counts, (when feasible) control-only macrophage profile, and bulk subsets re-exported on the combined marker set
 suppressWarnings(suppressMessages({ library(Seurat); library(Matrix) }))
 set.seed(42)
-OUT <- "evidence_gain/2x_myeloid_ref"
+OUT <- "results/aux/2x_myeloid_ref"
 
-kid <- readRDS("results/revision/GSE131882_seurat_annotated.rds")
+kid <- readRDS("results/aux/GSE131882_seurat_annotated.rds")
 imm <- readRDS(file.path(OUT, "GSE209781_seurat_annotated.rds"))
 
 type_means <- function(obj, types_wanted) {

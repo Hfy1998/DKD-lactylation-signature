@@ -1,17 +1,17 @@
 # 15_strip_panel_titles.py ----
-# Final pass of the submission figure chain (run AFTER 14_standardize_letters.py):
+# Final pass of the figure chain (run AFTER 14_standardize_letters.py):
 # erase the renderer's in-panel titles, which duplicate the figure legends
 # (every caption identifies its panels, so the titles are redundant). The erase is a
 # geometry-preserving image operation on the assembled canvases: the panel
 # layout, the redrawn lowercase letters, and the lettering table of
 # 14_standardize_letters.py all stay valid, and re-running the chain
-# 13_figures.R -> assemble_figures.py -> 14 -> 15 reproduces the submitted
-# figures exactly. Each rectangle is verified before erasing: it must contain
+# 13_figures.R -> assemble_figures.py -> 14 -> 15 produces the
+# figures exactly. Each rectangle is checked before erasing: it must contain
 # letter-like ink (a title) and NO ink within 2 px of its border ring.
 # Usage: python pipeline/15_strip_panel_titles.py [--apply] [FigX...tif]
 #        (dry run by default: reports ink counts per rectangle; passing
 #        canvas filenames processes only those - e.g. to strip a canvas
-#        that was added to FIGS after the others were already applied)
+#        of the full canvas layout)
 
 import os
 import sys
@@ -23,32 +23,32 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "figures")
 
 # Per-figure erase rectangles (x0, x1, y0, y1) on the 4110-px canvases,
-# measured from the assembled TIFFs (274/275/276 series).
+# measured from the assembled TIFFs.
 FIGS = {
-    "Fig2_pca_volcano_heatmap.tif": {           # submission Fig. 2 (a PCA, b volcano, c heatmap)
+    "Fig2_pca_volcano_heatmap.tif": {           # main-text Fig. 2 (a PCA, b volcano, c heatmap)
         "a": (300, 1420, 148, 245),
         "b": (2300, 3340, 148, 245),
         "c": (520, 2600, 1838, 1958),
     },
-    "Fig4_candidates.tif": {                    # submission Fig. 3 (a Venn, b candidate bars)
+    "Fig4_candidates.tif": {                    # main-text Fig. 3 (a Venn, b candidate bars)
         "b": (310, 2090, 1955, 2068),           # panel a (Venn) has no title
     },
-    "Fig6_ml_screening.tif": {                  # submission Fig. 4 (a-e)
+    "Fig6_ml_screening.tif": {                  # main-text Fig. 4 (a-e)
         "a": (300, 1300, 148, 240),
         "b": (1620, 2700, 148, 240),
         "c": (3020, 3910, 148, 240),
         "d": (300, 1340, 1762, 1850),
         "e": (2800, 3890, 1760, 1860),
     },
-    "Fig7_validation.tif": {                    # submission Fig. 5 (b calibration, c DCA; a has no title)
+    "Fig7_validation.tif": {                    # main-text Fig. 5 (b calibration, c DCA; a has no title)
         "b": (200, 2000, 3590, 3705),
         "c": (2570, 3650, 3470, 3545),
     },
-    "Fig8_immune.tif": {                         # submission Fig. 6 (a boxplots, b correlation heatmap)
+    "Fig8_immune.tif": {                         # main-text Fig. 6 (a boxplots, b correlation heatmap)
         "a": (300, 2880, 100, 200),
         "b": (500, 3040, 2815, 2920),
     },
-    "Fig9_scrna_localization.tif": {            # submission Fig. 7 (a-d)
+    "Fig9_scrna_localization.tif": {            # main-text Fig. 7 (a-d)
         "a": (320, 1500, 150, 240),
         "b": (2470, 3120, 150, 240),
         "c": (300, 1060, 1695, 1775),

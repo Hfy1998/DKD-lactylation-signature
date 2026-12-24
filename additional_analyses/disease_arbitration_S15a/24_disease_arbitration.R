@@ -27,7 +27,11 @@ mk_proxies <- function(e) {
 }
 
 out <- list(); i <- 0
-addrow <- function(...) { i <<- i + 1; out[[i]] <<- data.frame(...) }
+addrow <- function(analysis, estimate, lo, hi, n1, n2, note = NA, p = NA) {
+  i <<- i + 1
+  out[[i]] <<- data.frame(analysis = analysis, estimate = estimate, lo = lo, hi = hi,
+                          n1 = n1, n2 = n2, p = p, note = note)
+}
 
 # ---------- A2-i: HT vs LD within GPL24120 ----------
 grp_from_title <- function(p) {
@@ -47,21 +51,21 @@ cat(sprintf("HT_vs_LD_GPL24120: AUC=%.3f CI=(%.3f-%.3f) n=%d vs %d\n",
             as.numeric(auc(r)), ci.auc(r)[1], ci.auc(r)[3], length(ht), length(ld)))
 addrow(analysis = "HT_vs_LD_GPL24120", estimate = round(as.numeric(auc(r)), 3),
        lo = round(ci.auc(r)[1], 3), hi = round(ci.auc(r)[3], 3),
-       n1 = length(ht), n2 = length(ld), note = "frozen signature, subset-internal z")
+       n1 = length(ht), n2 = length(ld), note = "frozen signature; z-standardized within subset")
 # descriptive medians per group (z within full platform)
 sc_all <- sig_of(as.matrix(e))
 for (gp in c("DN", "HT", "LD_", "TN")) {
   idx <- which(g$grp == gp)
   if (length(idx)) addrow(analysis = paste0("median_score_", gp, "_GPL24120"),
                           estimate = round(median(sc_all[idx]), 3), lo = NA, hi = NA,
-                          n1 = length(idx), n2 = NA, note = "descriptive")
+                          n1 = length(idx), n2 = NA, note = "descriptive summary (no test)")
 }
 # PDK4 single gene for context (direction-oriented)
 p4 <- as.numeric(zrows(as.matrix(e["PDK4", c(ht, ld), drop = FALSE]))[1, ])
 r4 <- roc(y, p4, quiet = TRUE)
 addrow(analysis = "HT_vs_LD_GPL24120_PDK4", estimate = round(as.numeric(auc(r4)), 3),
        lo = round(ci.auc(r4)[1], 3), hi = round(ci.auc(r4)[3], 3),
-       n1 = length(ht), n2 = length(ld), note = "PDK4 single gene")
+       n1 = length(ht), n2 = length(ld), note = "PDK4 single-gene AUC; HT-vs-LD comparison (GPL24120)")
 
 # ---------- A2-ii: signature vs fibrosis/tubular proxies ----------
 # training
@@ -72,7 +76,7 @@ for (v in c("tub", "fib")) {
   rho <- suppressWarnings(cor(sc_tr, pr[[v]], method = "spearman"))
   pv <- suppressWarnings(cor.test(sc_tr, pr[[v]], method = "spearman")$p.value)
   addrow(analysis = paste0("score_vs_", v, "_GSE96804"), estimate = round(rho, 3),
-         lo = NA, hi = NA, n1 = ncol(te), n2 = NA, note = sprintf("P=%.4g", pv))
+         lo = NA, hi = NA, n1 = ncol(te), n2 = NA, note = "", p = sprintf("%.4g", pv))
   cat(sprintf("training score~%s: rho=%.3f P=%.3g\n", v, rho, pv))
 }
 # within-DN only (severity axis beyond case status)
@@ -82,7 +86,7 @@ for (v in c("tub", "fib")) {
   rho <- suppressWarnings(cor(sc_tr[is_dn_tr], pr[[v]][is_dn_tr], method = "spearman"))
   pv <- suppressWarnings(cor.test(sc_tr[is_dn_tr], pr[[v]][is_dn_tr], method = "spearman")$p.value)
   addrow(analysis = paste0("score_vs_", v, "_GSE96804_DNonly"), estimate = round(rho, 3),
-         lo = NA, hi = NA, n1 = sum(is_dn_tr), n2 = NA, note = sprintf("P=%.4g", pv))
+         lo = NA, hi = NA, n1 = sum(is_dn_tr), n2 = NA, note = "", p = sprintf("%.4g", pv))
   cat(sprintf("training DN-only score~%s: rho=%.3f P=%.3g (n=%d)\n", v, rho, pv, sum(is_dn_tr)))
 }
 # GSE142025
@@ -103,7 +107,7 @@ for (v in c("tub", "fib")) {
     rho <- suppressWarnings(cor(sc14, pr14[[v]], method = "spearman"))
     pv <- suppressWarnings(cor.test(sc14, pr14[[v]], method = "spearman")$p.value)
     addrow(analysis = paste0("score_vs_", v, "_GSE142025"), estimate = round(rho, 3),
-           lo = NA, hi = NA, n1 = ncol(e14k), n2 = NA, note = sprintf("P=%.4g", pv))
+           lo = NA, hi = NA, n1 = ncol(e14k), n2 = NA, note = "", p = sprintf("%.4g", pv))
     cat(sprintf("GSE142025 score~%s: rho=%.3f P=%.3g\n", v, rho, pv))
   }
 }
@@ -143,7 +147,7 @@ diffs <- diffs[!is.na(diffs)]
 pboot <- 2 * min(mean(diffs <= 0), mean(diffs >= 0))
 addrow(analysis = "PDK2mac_minus_PDK4mac_GSE142025", estimate = round(r12 - r13, 3),
        lo = round(quantile(diffs, .025), 3), hi = round(quantile(diffs, .975), 3),
-       n1 = n, n2 = B, note = sprintf("bootstrap two-sided P=%.4g", pboot))
+       n1 = n, n2 = B, note = "bootstrap, two-sided", p = sprintf("%.4g", pboot))
 cat(sprintf("bootstrap diff: est=%.3f CI=(%.3f-%.3f) P=%.3g\n",
             r12 - r13, quantile(diffs, .025), quantile(diffs, .975), pboot))
 
@@ -155,7 +159,7 @@ se <- sqrt((n - 3) / ((n - 1) * (1 + r23r)) * detR) / (n - 3)  # Steiger 1980 SE
 zstat <- (z12 - z13) / sqrt(2 * (1 - r23r) / (n - 3))
 psteiger <- 2 * pnorm(-abs(zstat))
 addrow(analysis = "PDK2mac_vs_PDK4mac_Steiger_GSE142025", estimate = round(zstat, 2),
-       lo = NA, hi = NA, n1 = n, n2 = NA, note = sprintf("P=%.4g", psteiger))
+       lo = NA, hi = NA, n1 = n, n2 = NA, note = "", p = sprintf("%.4g", psteiger))
 cat(sprintf("Steiger z=%.2f P=%.3g\n", zstat, psteiger))
 
 # control-subgroup PDK2-mac rho + bootstrap CI (n=9)
@@ -168,7 +172,7 @@ bc <- replicate(B, {
 bc <- bc[!is.na(bc)]
 addrow(analysis = "PDK2mac_controlsub_GSE142025", estimate = round(rctl, 3),
        lo = round(quantile(bc, .025), 3), hi = round(quantile(bc, .975), 3),
-       n1 = sum(ctl), n2 = B, note = "bootstrap CI")
+       n1 = sum(ctl), n2 = B, note = "bootstrap 95% CI")
 cat(sprintf("control-subgroup rho=%.3f CI=(%.3f-%.3f)\n", rctl, quantile(bc, .025), quantile(bc, .975)))
 
 # ---------- partial Spearman PDK2-mac in GSE142025 ----------
@@ -184,11 +188,11 @@ if (!any(is.na(df14$tub))) {
   rho_raw <- cor(df14$PDK2, df14$Macrophage, method = "spearman")
   rho_adj <- partial_spearman(df14$PDK2, df14$Macrophage, tub = rk(df14$tub), fib = rk(df14$fib))
   addrow(analysis = "PDK2mac_partial_GSE142025", estimate = round(rho_adj, 3), lo = NA, hi = NA,
-         n1 = n, n2 = NA, note = sprintf("raw=%.3f (training: -0.585 -> -0.305)", rho_raw))
+         n1 = n, n2 = NA, note = sprintf("raw=%.3f; adjusted for tubule and fibrosis", rho_raw))
   cat(sprintf("GSE142025 partial: raw=%.3f -> adjusted=%.3f\n", rho_raw, rho_adj))
 }
 
 outdf <- rbindlist(out)
-fwrite(outdf, "results/revision/M8_disease_arbitration.csv")
+fwrite(outdf, "results/aux/disease_arbitration.csv", na = "")
 print(outdf)
 cat("\nARBITRATION_DONE\n")

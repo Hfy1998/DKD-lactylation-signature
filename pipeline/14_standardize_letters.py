@@ -2,8 +2,8 @@
 # Final lettering pass over the assembled publication TIFFs: remove the
 # renderer's native panel tags and redraw them as uniform Arial Bold
 # lowercase letters (2.2 mm x-height, same-baseline alignment within rows,
-# panel-corner placement), reproducing the submitted figure lettering.
-# All nine canvases are already at the submission width (4110 px = 174 mm
+# panel-corner placement), reproducing the figure lettering.
+# All nine canvases are already at the final width (4110 px = 174 mm
 # at 600 dpi); no resampling happens in this pass.
 # Usage: python pipeline/14_standardize_letters.py   (run 13_figures.R and
 # assemble_figures.py first; operates on pipeline/figures/*.tif in place).
@@ -22,14 +22,14 @@ FONT_DIRS = [r"C:\Windows\Fonts", "/usr/share/fonts/truetype/dejavu",
              "/usr/share/fonts/truetype/liberation", "/Library/Fonts"]
 TARGET_MM = 2.2
 
-# Lettering spec of the submitted figures.
+# Lettering spec of the figures.
 #   scale: optional canvas resample applied before lettering (unused at the
 #          174 mm canvas, where every figure is rendered natively at width)
 #   zones: native-tag scan boxes (x0, x1, y0, y1); an isolated letter-sized
 #          ink component inside each box is removed
 #   rows : letters sharing a baseline; baseline given in final-canvas px
 #   singles: top-anchored single letters (x, top)
-#   x    : final x per letter; xh: x-height px at the submitted display width
+#   x    : final x per letter; xh: x-height px at the display width
 FIGS = {
     "Fig2_pca_volcano_heatmap.tif": dict(
         xh=80,
@@ -49,7 +49,7 @@ FIGS = {
     "Fig5_enrichment.tif": dict(
         xh=64,
         # native tags: a at (80,89), b at (86,1988), c at (82,3886) on the
-        # 174 mm canvas (panels ride higher than in the 300 dpi layout)
+        # 174 mm canvas
         zones={"a": (30, 260, 50, 260), "b": (30, 280, 1900, 2120),
                "c": (30, 280, 3800, 4020)},
         rows={}, singles={"a": (90, 146), "b": (90, 2208), "c": (90, 4336)},

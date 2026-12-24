@@ -151,12 +151,12 @@ final.to_csv(out, index=False, float_format='%.6g')
 print()
 print('WROTE', out, 'rows:', len(final))
 
-# save context table separately for report convenience
+# save the context table
 ctx_out = os.path.join(WORK, 'TableB1_context_pdh_pyruvate.csv')
 pd.concat([cdf, ctx]).to_csv(ctx_out, index=False, float_format='%.6g')
 print('WROTE', ctx_out)
 
-# top extremes for narrative
+# top extremes by effect size
 d2 = df[df.log2FC.notna()].copy()
 print()
 print('Most decreased in DKD:')

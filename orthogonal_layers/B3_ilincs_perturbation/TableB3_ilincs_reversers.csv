@@ -1,4 +1,4 @@
-﻿rank,compound_name,lincsSigID,cellline,dose,timepoint,similarity,pValue,nGenes_mapped,MoA_category,n_signatures_of_compound_in_top120,compound_median_similarity_top120,also_in_top120_variantA
+rank,compound_name,lincsSigID,cellline,dose,timepoint,similarity,pValue,nGenes_mapped,MoA_category,n_signatures_of_compound_in_top120,compound_median_similarity_top120,also_in_top120_alt_query
 1,SPECTRUM_001645,CPC004_HCC515_24H:BRD-A66559694-001-03-8:10,HCC515,10uM,24h,-0.5355,8.34e-10,114,Opioid receptor antagonist,1,-0.5355,no
 2,IMD-0354,REP.A024_HA1E_24H:C15,HA1E,1.11uM,24h,-0.5136,5.1e-09,114,IKK inhibitor|NFkB pathway inhibitor,3,-0.5126,yes
 3,IMD-0354,REP.A024_HA1E_24H:C14,HA1E,3.33uM,24h,-0.5126,5.54e-09,114,IKK inhibitor|NFkB pathway inhibitor,3,-0.5126,yes

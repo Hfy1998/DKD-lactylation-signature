@@ -3,5 +3,5 @@
 "DN_vs_LD_GPL24120",5,3,1,1,1,1,1,1,"down",7.898,9.97,1,1,"down",7.53,8.588,"False",1,1,"living-donor control (per-platform)"
 "DN_vs_HT_GPL24120",5,15,0.68,0.44,0.92,0.573,0.427,0.573,"up",7.898,7.777,0.88,0.88,"down",7.53,7.919,"True",1,0.667,"hypertensive-nephropathy disease control (per-platform)"
 "DN_vs_LD_pooled",12,21,1,1,1,,,,,,,,,,,,"",1,1,"living-donor control (pooled, per-platform z)"
-"DN_vs_TN_GPL22945",7,3,,,,1,1,1,"down",7.266,8.271,0.714,0.714,"down",7.694,7.892,"False",,,"tumor-nephrectomy control (cross-check vs Table S18; direction disclosure)"
-"DN_vs_TN_GPL24120",5,2,,,,0.8,0.2,0.8,"up",7.898,7.605,1,1,"down",7.53,8.388,"True",,,"tumor-nephrectomy control (cross-check vs Table S18; direction disclosure)"
+"DN_vs_TN_GPL22945",7,3,,,,1,1,1,"down",7.266,8.271,0.714,0.714,"down",7.694,7.892,"False",,,"tumor-nephrectomy control (per-platform)"
+"DN_vs_TN_GPL24120",5,2,,,,0.8,0.2,0.8,"up",7.898,7.605,1,1,"down",7.53,8.388,"True",,,"tumor-nephrectomy control (per-platform)"

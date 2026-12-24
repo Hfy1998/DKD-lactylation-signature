@@ -186,7 +186,7 @@ print(s14)
 
 # ---------- D. MCP-counter cross-method sensitivity ----------
 # The package's estimate() wrapper errors on this R version; the exported
-# appendSignatures workhorse reproduces it (verified equivalent).
+# appendSignatures workhorse reproduces it.
 mcp_genes <- read.table("data/mcp_genes.tsv", sep = "\t", header = TRUE,
                         stringsAsFactors = FALSE, colClasses = "character",
                         check.names = FALSE)

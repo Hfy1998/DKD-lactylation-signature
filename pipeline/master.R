@@ -27,7 +27,7 @@ run_if("09_validation.R",          "results/validation_summary.csv")
 run_if("10_snrna_localization.R",  "results/snrna_pdk_celltype.csv")
 run_if("11_immune_replication.R",  "results/replication_summary.csv")
 run_if("12_supplementary.R",       "results/supplementary_summary.csv")
-run_if("13_figures.R",             "figures/Fig9_scrna_localization_rev.png")
+run_if("13_figures.R",             "figures/Fig9_scrna_localization.png")
 
 cat("\n=== R pipeline complete ===\n")
 cat("Next: python assemble_figures.py      (TIFF assembly)\n")

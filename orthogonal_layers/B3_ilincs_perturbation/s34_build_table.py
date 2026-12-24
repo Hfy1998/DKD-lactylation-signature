@@ -1,6 +1,6 @@
 """s34_build_table.py - Build deliverable TableB3_ilincs_reversers.csv (no API calls).
 
-Primary (definitive) query = concordances_LIB_5_final_fullDEG.json:
+Primary query = concordances_LIB_5_final_fullDEG.json:
   POST /api/ilincsR/findConcordancesSC  mode=UpDn  libName=LIB_5
   signatureProfile = {genesUp: all 1259 up DEGs, genesDown: all 1386 down DEGs}
   -> 114 genes mapped, 14,337 signatures scored, 9,565 negative.
@@ -8,7 +8,7 @@ Primary (definitive) query = concordances_LIB_5_final_fullDEG.json:
 Table = top 50 reversing perturbations (most-negative similarity) joined to
 signaturemeta_all.json; per-compound median similarity computed as in
 s28_build_table.py (median across the compound's signatures among the 120
-strongest reversing signatures of the definitive query).
+strongest reversing signatures of the primary query).
 """
 import os
 import json, os, csv, statistics, re
@@ -43,7 +43,7 @@ with open(out, 'w', newline='', encoding='utf-8-sig') as f:
     w.writerow(['rank', 'compound_name', 'lincsSigID', 'cellline', 'dose', 'timepoint',
                 'similarity', 'pValue', 'nGenes_mapped', 'MoA_category',
                 'n_signatures_of_compound_in_top120', 'compound_median_similarity_top120',
-                'also_in_top120_variantA'])
+                'also_in_top120_alt_query'])
     for i, r in enumerate(rnB[:50], 1):
         m = metas.get(r['signatureID'], {})
         cell, dose, tp = parse_lincs_sid(r.get('lincsSigID'))
