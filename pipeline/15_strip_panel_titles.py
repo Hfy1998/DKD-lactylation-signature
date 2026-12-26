@@ -23,36 +23,39 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "figures")
 
 # Per-figure erase rectangles (x0, x1, y0, y1) on the 4110-px canvases,
-# measured from the assembled TIFFs.
+# measured from the assembled TIFFs. Recalibrated 2026-12-26 for the
+# base_size 8 -> 10 re-render: the in-panel titles grew ~25% (and Fig4's bar
+# panel moved up ~300 px with the wider base-10 autocrop bbox), so 13 of the
+# old rectangles no longer enclosed their titles.
 FIGS = {
     "Fig2_pca_volcano_heatmap.tif": {           # main-text Fig. 2 (a PCA, b volcano, c heatmap)
-        "a": (300, 1420, 148, 245),
-        "b": (2300, 3340, 148, 245),
+        "a": (383, 1428, 176, 266),
+        "b": (2397, 3353, 177, 265),
         "c": (520, 2600, 1838, 1958),
     },
     "Fig4_candidates.tif": {                    # main-text Fig. 3 (a Venn, b candidate bars)
-        "b": (310, 2090, 1845, 1946),           # panel a (Venn) has no title
+        "b": (412, 2601, 1861, 1967),           # panel a (Venn) has no title; +243 px after the label fix
     },
     "Fig6_ml_screening.tif": {                  # main-text Fig. 4 (a-e)
-        "a": (300, 1300, 148, 240),
-        "b": (1620, 2700, 148, 240),
-        "c": (3020, 3910, 148, 240),
-        "d": (300, 1340, 1762, 1850),
+        "a": (389, 1315, 176, 265),
+        "b": (1704, 2735, 177, 265),
+        "c": (3115, 3945, 177, 266),
+        "d": (388, 1358, 1776, 1853),
         "e": (2800, 3890, 1760, 1860),
     },
     "Fig7_validation.tif": {                    # main-text Fig. 5 (b calibration, c DCA; a has no title)
-        "b": (200, 2000, 3590, 3705),
+        "b": (197, 2010, 3598, 3701),
         "c": (2570, 3650, 3470, 3545),
     },
     "Fig8_immune.tif": {                         # main-text Fig. 6 (a boxplots, b correlation heatmap)
-        "a": (300, 2880, 100, 200),
+        "a": (376, 2925, 130, 220),
         "b": (500, 3040, 2815, 2920),
     },
     "Fig9_scrna_localization.tif": {            # main-text Fig. 7 (a-d)
-        "a": (320, 1500, 150, 240),
-        "b": (2470, 3120, 150, 240),
-        "c": (300, 1060, 1695, 1775),
-        "d": (2190, 2920, 1695, 1775),
+        "a": (389, 726, 177, 257),
+        "b": (2522, 3105, 177, 257),
+        "c": (391, 1070, 1741, 1807),
+        "d": (2226, 2905, 1741, 1807),
     },
 }
 

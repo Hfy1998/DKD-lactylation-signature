@@ -57,15 +57,15 @@ box_at(21, 44, 34, 7, "Differential expression & modules\nDEGs: 2,645 (limma)\nW
 box_at(76, 44, 30, 7, "Candidate LRGs: 23\nLRG \u2229 (DEG \u222a modules)", "#FDF2D0")
 box_at(21, 29, 34, 8, "3 ML algorithms\nLASSO | SVM-RFE | XGBoost\nconsensus (\u22652) \u2192 5 hub genes", "#C8E6C9")
 box_at(76, 29, 30, 8, "Two-gene signature\nPDK2 + PDK4\n(penalized logistic regression)", "#C8E6C9")
-box_at(15.5, 13.5, 30, 12.6, paste0(
+box_at(17, 13.5, 33.6, 13.0, paste0(
   "Validation (frozen signature)\n",
   "GSE30528 | GSE30529 (compartment)\n",
   "GSE142025 (incl. early DN)\n",
   "GSE104948 | GSE273763 (FFPE)\n",
   "ROC: all cohorts\n",
-  "Calibration/DCA: GSE142025+GSE273763"), "#FCE4EC", cex = 0.80, ty = -0.14)
-box_at(50.5, 14, 24, 6, "snRNA-seq localization\n(GSE131882; 29,048 nuclei)", "#FCE4EC")
-box_at(84, 14, 25, 8, "Immune infiltration\nssGSEA (18 cell types)\nGSE142025; GSE273763 (FFPE):\nSupplementary Table S17", "#FCE4EC", cex = 0.85)
+  "Calibration: both; DCA: GSE142025"), "#FCE4EC", cex = 0.80, ty = -0.14)
+box_at(50.5, 14, 27, 6, "snRNA-seq localization\n(GSE131882; 29,048 nuclei)", "#FCE4EC")
+box_at(84, 14, 28.4, 8.6, "Immune infiltration\nssGSEA (18 cell types)\nGSE142025; GSE273763 (FFPE):\nSupplementary Table S17", "#FCE4EC", cex = 0.85)
 box_at(48.5, 1.5, 55, 6, "Candidate lactate\u2013lactylation-axis readout for DKD", "#D1C4E9", 0.9)
 
 arr(21, 53.2, 21, 47.6);        text(22.3, 50.4, "training", cex = 0.75, adj = c(0, -0.2))
@@ -202,22 +202,29 @@ lrg_entries <- toupper(unique(c(lrg$symbol, lrg_alias)))
 deg_genes <- deg$gene
 mod_genes <- fread("results/wgcna_sigmodule_genes.csv")$gene
 stopifnot(length(lrg_entries) == 177, length(deg_genes) == 2645, length(mod_genes) == 4210)
-venn_list <- list(
-  `LRG entries (177)` = lrg_entries,
-  `DEGs (2645)` = deg_genes,
-  `Modules (4210)` = mod_genes)
+venn_list <- list(lrg_entries, deg_genes, mod_genes)
+names(venn_list) <- c("LRG entries (177)", "DEGs (2645)", "")
 futile.logger::flog.threshold(futile.logger::ERROR, name = "VennDiagramLogger")
 png(file.path(fig_dir, "Fig4A_venn.png"),
     width = 4110, height = 2700, res = 600)
+# the Modules set label is suppressed (empty name) and drawn manually below:
+# venn.diagram's cat.pos/cat.dist placed it beside the DEGs ellipse with the
+# ellipse stroke cutting through the glyphs. (2170, 645) px centers it above
+# the Modules ellipse, ~43 px clear of its apex stroke.
 v <- venn.diagram(venn_list, filename = NULL,
                   fill = c("#F4B183", "#9DC3E6", "#C5E0B4"), alpha = .55,
                   cex = 1.2, cat.cex = .9, margin = .14,
-                  cat.pos = c(-55, 40, 90), cat.dist = c(.14, .14, .06),
+                  cat.pos = c(-55, 40, 90), cat.dist = c(.14, .14, .14),
                   fontfamily = "sans", cat.fontfamily = "sans")
 grid.draw(v)
-# the empty LRG-deg-only region (0 genes) is labelled explicitly
-grid.text("0", x = unit(0.5, "npc"), y = unit(0.30, "npc"),
-          gp = gpar(fontsize = 13))
+grid.text("Modules (4210)", x = unit(2170 / 4110, "npc"),
+          y = unit(1 - 645 / 2700, "npc"), gp = gpar(fontsize = 14))
+# the empty LRG-deg-only region (0 genes) is labelled explicitly in the clear
+# wedge below-right of the pinch (2175, 2010) px - the previous centre
+# placement sat on the crossing strokes; fontsize 14 matches the region
+# counts (85-87 px), where 18 pt rendered ~25% oversized.
+grid.text("0", x = unit(2175 / 4110, "npc"), y = unit(1 - 2010 / 2700, "npc"),
+          gp = gpar(fontsize = 14))
 grid.text("A", x = unit(2, "mm"), y = unit(1, "npc") - unit(2, "mm"),
           gp = gpar(fontsize = 11, fontface = "bold"))
 dev.off()
@@ -344,8 +351,10 @@ best_df <- data.frame(gene = present, fpr = 1 - best_pts$specificity,
 best_df$auc <- sapply(present, function(g) as.numeric(auc(rocs[[g]])))
 lab_ord <- best_df[order(-best_df$auc), ]
 rows_y <- c(0.30, 0.235, 0.17, 0.105, 0.04)[seq_len(nrow(lab_ord))]
-# 0.365: clearance to the panel's right border at the 174 mm canvas
-x0 <- 0.365
+# x0 0.34: the label column starts left of the previous 0.365 so the longest
+# line ("HIST1H4B  AUC=0.658") clears the panel's right border at the
+# base_size-10 label sizes; the diagonal stays left of the top label (y 0.30).
+x0 <- 0.34
 lab_df <- data.frame(gene = lab_ord$gene, auc = lab_ord$auc,
                      lx = x0, ly = rows_y)
 mp5 <- ggplot(roc_df, aes(fpr, tpr, color = gene, linetype = gene)) +
@@ -445,15 +454,22 @@ cols <- setNames(rep(oi8, length.out = length(roc_list)), names(roc_list))
 lts <- setNames(rep(lt8, length.out = length(roc_list)), names(roc_list))
 cols["GSE30528 (training-direction) (AUC 0.094)"] <- cols["GSE30528 (glomeruli) (AUC 0.906)"]
 lts["GSE30528 (training-direction) (AUC 0.094)"] <- "dotted"
-p7 <- ggroc(roc_list, linewidth = .65) +
+p7 <- ggroc(roc_list, aes = c("colour", "linetype"), linewidth = .65) +
   geom_abline(slope = 1, intercept = 1, linetype = 3) +
   scale_color_manual(values = cols) + scale_linetype_manual(values = lts) +
-  guides(linetype = "none", color = guide_legend(nrow = 3, byrow = TRUE)) +
+  # aes = c("colour", "linetype") maps BOTH: ggroc's default (colour only)
+  # left scale_linetype_manual un-engaged, so every curve rendered solid and
+  # the caption's dotted training-direction curve was false. The two guides
+  # get identical layouts and NULL titles so they MERGE into one legend
+  # (unmerged, the side-by-side legends are wider than the canvas and clip);
+  # the merged keys distinguish the same-colour GSE30528 pair (solid vs dotted)
+  guides(color = guide_legend(nrow = 3, byrow = TRUE),
+         linetype = guide_legend(nrow = 3, byrow = TRUE)) +
   theme_bw(base_size = 10) + coord_equal() +
-  labs(color = NULL,
-     caption = "GSE30528 (glomeruli): direction reversed; dotted curve = training-direction score (AUC 0.094; Table 2)") +
-  theme(legend.position = "bottom", legend.text = element_text(size = 8),
-        plot.title = element_text(size = 10), plot.caption = element_text(size = 8, hjust = 0))
+  labs(color = NULL, linetype = NULL,
+     caption = "GSE30528 (glomeruli): direction reversed; dotted curve = training-direction score (AUC 0.094; Table 2 footnote)") +
+  theme(legend.position = "bottom", legend.text = element_text(size = 7),
+        plot.title = element_text(size = 10), plot.caption = element_text(size = 7, hjust = 0))
 grDevices::png(file.path(fig_dir, "Fig7A_validation_roc.png"),
                 width = 6.85, height = 5.6, units = "in", res = 600)
 print(p7)
@@ -611,7 +627,9 @@ np1 <- ggplot(umap_df, aes(UMAP1, UMAP2, color = celltype)) +
         plot.title = element_text(size = 9))
 np2 <- ggplot(umap_df, aes(UMAP1, UMAP2, color = PDK4_expr)) +
   geom_point(size = 0.2, alpha = 0.7) +
-  scale_color_gradient(low = "grey92", high = "#E41A1C", name = "PDK4") +
+  scale_color_gradient(low = "grey92", high = "#E41A1C",
+                        limits = c(0, quantile(pdk4_vec, 0.95)),
+                        oob = scales::squish, name = "PDK4") +
   theme_bw(base_size = 10) + ggtitle("PDK4 expression") + labs(tag = "B") +
   theme(legend.position = "right", legend.key.width = unit(6, "pt"),
         plot.title = element_text(size = 9))

@@ -2,7 +2,7 @@
 # Companion to 18_single_vs_signature.R: DeLong tests of the frozen signature
 # against each single gene computed on AS-TRAINED score vectors (no per-cohort
 # direction flip of PDK2/PDK4), so the comparison convention matches the
-# as-trained AUC column of Table S18a/ESM_25 instead of the cohort-oriented
+# as-trained AUC column of Table S18 (ESM_25) instead of the cohort-oriented
 # convention of Table S9. AUCs here are the raw (unoriented) values.
 # Run from the project root. Output: results/aux/single_vs_signature_astrained.csv
 suppressWarnings(suppressMessages({ library(data.table); library(pROC) }))
@@ -27,7 +27,13 @@ addrow <- function(label, e, yy, n_case, n_ctrl) {
   # coefficients (down in DN), so the as-trained single-gene vector is -expr
   # (z-standardization is monotonic and does not change ranks)
   p4 <- -one(e, "PDK4"); p2 <- -one(e, "PDK2")
-  r_s <- roc(yy, s, quiet = TRUE); r4 <- roc(yy, p4, quiet = TRUE); r2 <- roc(yy, p2, quiet = TRUE)
+  # as-trained orientation: force each roc() to the vector's own empirical
+  # direction; pROC's default auto-orient flips every below-0.5 vector, which
+  # reproduced the cohort-oriented convention of Table S9 in the _ast columns
+  dr <- function(s2) if (mean(s2[yy == 1]) >= mean(s2[yy == 0])) ">" else "<"
+  r_s <- roc(yy, s, quiet = TRUE, direction = dr(s))
+  r4 <- roc(yy, p4, quiet = TRUE, direction = dr(p4))
+  r2 <- roc(yy, p2, quiet = TRUE, direction = dr(p2))
   dl4 <- tryCatch(roc.test(r_s, r4, method = "delong")$p.value, error = function(e) NA)
   dl2 <- tryCatch(roc.test(r_s, r2, method = "delong")$p.value, error = function(e) NA)
   data.frame(cohort = label, n_case = n_case, n_ctrl = n_ctrl,
@@ -82,7 +88,7 @@ i <- i + 1; rows[[i]] <- addrow("GSE273763", e273, y273, 50, 13)
 m2 <- rbindlist(rows)
 fwrite(m2, "results/aux/single_vs_signature_astrained.csv")
 print(m2)
-# grounding: as-trained values must match ESM_25 (Table S18a)
+# grounding: as-trained values must match ESM_25 (Table S18)
 stopifnot(abs(m2$AUC_signature[m2$cohort == "GSE30528"] - 0.094) < 0.0015)
 stopifnot(abs(m2$AUC_PDK2_as_trained[m2$cohort == "GSE30528"] - 0.188) < 0.0015)
 stopifnot(abs(m2$AUC_PDK4_as_trained[m2$cohort == "GSE273763"] - 0.362) < 0.0015)

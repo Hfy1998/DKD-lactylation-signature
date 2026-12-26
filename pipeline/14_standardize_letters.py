@@ -43,8 +43,19 @@ FIGS = {
         x={"a": 35, "b": 1815}),
     "Fig4_candidates.tif": dict(
         xh=70,
-        zones={"b": (0, 250, 1705, 1935)},  # 'a' native tag removed at assembly
-        rows={}, singles={"a": (38, 38), "b": (38, 1797)},
+        # Zone/letter recalibrated 2026-12-26 for the base_size 8 -> 10 re-render
+        # and re-measured after the Venn label fix: the base-10 bar panel's
+        # autocrop bbox is wider (taller labels), so its resize scale is
+        # smaller and the panel starts ~300 px higher than on the base-8
+        # canvas. The manual 'Modules (4210)' set label (drawn above the
+        # Modules ellipse, replacing venn.diagram's cat label whose stroke
+        # clipped it) then topped the venn bbox and moved the whole bar
+        # panel down +243 px: the native 'B' tag sits at y 1784..1856
+        # (x 24..79) and the title line at y 1867..1961. Zone
+        # x <= 120 stays clear of the y-axis gene-name labels (x 155..370)
+        # so only the tag can be removed.
+        zones={"b": (0, 120, 1764, 1906)},  # 'a' native tag removed at assembly
+        rows={}, singles={"a": (38, 38), "b": (38, 1784)},
         x={"a": 38, "b": 38}),
     "Fig5_enrichment.tif": dict(
         xh=64,
@@ -74,8 +85,11 @@ FIGS = {
         x={"a": 38, "b": 38}),
     "Fig9_scrna_localization.tif": dict(
         xh=64,
+        # zone-d x0 widened 1900 -> 1880 (2026-12-26): the native 'D' tag
+        # straddled the zone's left edge, and remove_tag erases only inside
+        # the window, leaving a 5-px sliver of the glyph at x 1895..1900
         zones={"a": (0, 440, 0, 340), "b": (2100, 2520, 0, 340),
-               "c": (0, 320, 1560, 1880), "d": (1900, 2400, 1560, 1880)},
+               "c": (0, 320, 1560, 1880), "d": (1880, 2400, 1560, 1880)},
         rows={"ab": 170, "cd": 1664}, singles={},
         x={"a": 82, "b": 2242, "c": 82, "d": 2082}),
 }

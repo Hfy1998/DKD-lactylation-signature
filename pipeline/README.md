@@ -4,7 +4,7 @@ Code for the PDK2/PDK4 lactate-axis signature study in diabetic kidney disease (
 
 ## Requirements
 
-- R ≥ 4.6 with Bioconductor ≥ 3.20 — install all packages with `Rscript 00_install_packages.R` (exact tested versions in `sessionInfo_full.txt`)
+- R ≥ 4.6 with Bioconductor ≥ 3.20 — install all packages with `Rscript 00_install_packages.R` (exact tested versions in `frozen/sessionInfo_full.txt`)
 - Python ≥ 3.10 with `Pillow` (`pip install -r python_requirements.txt`)
 
 ## Reproduction
