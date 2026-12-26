@@ -1,0 +1,5 @@
+group,n,median_score_training_z,note
+DN,5,-1.869,frozen signature; single training-set z anchor across the GPL24120 platform; descriptive summary (no test)
+HT,15,-3.322,frozen signature; single training-set z anchor across the GPL24120 platform; descriptive summary (no test)
+LD,3,-8.933,frozen signature; single training-set z anchor across the GPL24120 platform; descriptive summary (no test)
+TN,2,-4.988,frozen signature; single training-set z anchor across the GPL24120 platform; descriptive summary (no test)

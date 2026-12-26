@@ -1,0 +1,9 @@
+cohort,analysis,rho_macro,rho_other,diff,boot_lo,boot_hi,boot_p,steiger_z,steiger_p,n,note
+GSE96804_train,PDK2mac_vs_PDK2iDC,-0.585,-0.384,-0.201,-0.37,-0.042,0.0112,-2.88,0.004,61,dependent overlapping correlations
+GSE96804_train,PDK2mac_vs_PDK2iDC_partial,-0.305,0.02,-0.324,,,,,,61,partial Spearman controlling tubule and fibrosis
+GSE96804_train,PDK2mac_vs_PDK2DC,-0.585,-0.288,-0.297,-0.53,-0.078,0.0074,-3.19,0.00141,61,dependent overlapping correlations
+GSE96804_train,PDK2mac_vs_PDK2DC_partial,-0.305,0.097,-0.402,,,,,,61,partial Spearman controlling tubule and fibrosis
+GSE142025,PDK2mac_vs_PDK2iDC,-0.844,-0.695,-0.149,-0.315,-0.001,0.0476,-3.24,0.00119,36,dependent overlapping correlations
+GSE142025,PDK2mac_vs_PDK2iDC_partial,-0.524,-0.092,-0.432,,,,,,36,partial Spearman controlling tubule and fibrosis
+GSE142025,PDK2mac_vs_PDK2DC,-0.844,-0.582,-0.263,-0.507,-0.053,0.0114,-3.76,0.00017,36,dependent overlapping correlations
+GSE142025,PDK2mac_vs_PDK2DC_partial,-0.524,-0.008,-0.515,,,,,,36,partial Spearman controlling tubule and fibrosis

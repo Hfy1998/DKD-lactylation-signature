@@ -44,7 +44,7 @@ y <- as.integer(train_ph$group == "DN")
 png(file.path(fig_dir, "Fig1_flowchart.png"),
     width = 4110, height = 2653, res = 600, pointsize = 10)
 par(mar = c(1, 1, 1, 1)); plot.new(); plot.window(c(0, 100), c(-2, 62.5), xaxs = "i", yaxs = "i")
-box_at <- function(x, y, w, h, label, fill = "white", cex = 0.85, ty = 0) {
+box_at <- function(x, y, w, h, label, fill = "white", cex = 0.95, ty = 0) {
   symbols(x, y, rectangles = matrix(c(w, h), 1), inches = FALSE, add = TRUE,
           fg = "grey25", bg = fill, lwd = 1.6)
   text(x, y + ty, label, cex = cex)
@@ -63,12 +63,12 @@ box_at(15.5, 13.5, 30, 12.6, paste0(
   "GSE142025 (incl. early DN)\n",
   "GSE104948 | GSE273763 (FFPE)\n",
   "ROC: all cohorts\n",
-  "Calibration/DCA: GSE142025+GSE273763"), "#FCE4EC", cex = 0.70, ty = -0.14)
+  "Calibration/DCA: GSE142025+GSE273763"), "#FCE4EC", cex = 0.80, ty = -0.14)
 box_at(50.5, 14, 24, 6, "snRNA-seq localization\n(GSE131882; 29,048 nuclei)", "#FCE4EC")
-box_at(84, 14, 25, 8, "Immune infiltration\nssGSEA (18 cell types)\nGSE142025; GSE273763 (FFPE):\nSupplementary Table S17", "#FCE4EC", cex = 0.75)
+box_at(84, 14, 25, 8, "Immune infiltration\nssGSEA (18 cell types)\nGSE142025; GSE273763 (FFPE):\nSupplementary Table S17", "#FCE4EC", cex = 0.85)
 box_at(48.5, 1.5, 55, 6, "Candidate lactate\u2013lactylation-axis readout for DKD", "#D1C4E9", 0.9)
 
-arr(21, 53.2, 21, 47.6);        text(22.3, 50.4, "training", cex = 0.58, adj = c(0, -0.2))
+arr(21, 53.2, 21, 47.6);        text(22.3, 50.4, "training", cex = 0.75, adj = c(0, -0.2))
 arr(76, 53.2, 76, 47.6)
 arr(38, 44, 61, 44)
 arr(66.5, 40.5, 30.5, 33.9)
@@ -91,7 +91,7 @@ pca_df <- data.frame(PC1 = pca_res$x[, 1], PC2 = pca_res$x[, 2], group = train_p
 p1 <- ggplot(pca_df, aes(PC1, PC2, color = group)) +
   geom_point(size = 2.6, alpha = .9) + stat_ellipse(level = .9, linetype = 2, linewidth = .6) +
   scale_color_manual(values = c(Control = "#2166AC", DN = "#B2182B")) +
-  theme_bw(base_size = 8) +
+  theme_bw(base_size = 10) +
   labs(color = NULL, tag = "A",
        x = sprintf("PC1 (%.1f%%)", var_pct[1]), y = sprintf("PC2 (%.1f%%)", var_pct[2])) +
   ggtitle("Training cohort (GSE96804)") +
@@ -122,7 +122,7 @@ p2 <- ggplot(vol, aes(logFC, neglog10, color = sig)) +
   annotate("label", x = -4.35, y = vol_ymax * 1.16, label = sprintf("Down\nn = %d", sum(vol$sig == "Down")),
            size = 3.2, color = "#2166AC", hjust = 0, fill = "white", alpha = 0.85,
            label.size = 0, label.padding = unit(0.12, "lines")) +
-  theme_bw(base_size = 8) + labs(tag = "B",
+  theme_bw(base_size = 10) + labs(tag = "B",
        x = "log2FC", y = expression(-log[10](adjusted~P))) +
   ggtitle(sprintf("Volcano (DEGs n = %d)", nrow(deg))) +
   theme(legend.position = "bottom", plot.title = element_text(size = 10)) +
@@ -169,7 +169,7 @@ fp1 <- ggplot(fi, aes(Power, sft)) +
   geom_hline(yintercept = .85, linetype = 2, color = "red") +
   geom_point(color = "#B2182B", shape = 16, size = 1.4) +
   geom_text(aes(label = Power), cex = 2.2, vjust = -0.9) +
-  theme_bw(base_size = 8) +
+  theme_bw(base_size = 10) +
   xlab("Soft threshold (power)") + ylab("Scale-free fit R2") +
   ggtitle("WGCNA soft threshold") +
   theme(plot.title = element_text(size = 10), axis.title = element_text(size = 9))
@@ -183,7 +183,7 @@ fp2 <- ggplot(mt, aes(x = "DN", y = module, fill = r)) +
   geom_text(aes(label = lab), size = 2.4, lineheight = 0.85) +
   scale_fill_gradient2(low = "#2166AC", mid = "white", high = "#B2182B",
                        midpoint = 0, limits = c(rng[1], rng[2]), name = "Pearson r") +
-  theme_bw(base_size = 8) + xlab(NULL) + ylab(NULL) +
+  theme_bw(base_size = 10) + xlab(NULL) + ylab(NULL) +
   ggtitle("Module-trait correlations") +
   theme(axis.text.x = element_text(size = 8), panel.grid = element_blank(),
         plot.title = element_text(size = 10), legend.key.height = unit(0.8, "cm"))
@@ -212,9 +212,12 @@ png(file.path(fig_dir, "Fig4A_venn.png"),
 v <- venn.diagram(venn_list, filename = NULL,
                   fill = c("#F4B183", "#9DC3E6", "#C5E0B4"), alpha = .55,
                   cex = 1.2, cat.cex = .9, margin = .14,
-                  cat.pos = c(-55, 40, 180), cat.dist = c(.14, .14, .14),
+                  cat.pos = c(-55, 40, 90), cat.dist = c(.14, .14, .06),
                   fontfamily = "sans", cat.fontfamily = "sans")
 grid.draw(v)
+# the empty LRG-deg-only region (0 genes) is labelled explicitly
+grid.text("0", x = unit(0.5, "npc"), y = unit(0.30, "npc"),
+          gp = gpar(fontsize = 13))
 grid.text("A", x = unit(2, "mm"), y = unit(1, "npc") - unit(2, "mm"),
           gp = gpar(fontsize = 11, fontface = "bold"))
 dev.off()
@@ -225,8 +228,8 @@ cd$lab <- ifelse(cd$adj.P.Val < 0.001, "***", ifelse(cd$adj.P.Val < 0.01, "**",
 cd <- cd[order(cd$logFC)]
 p_bar <- ggplot(cd, aes(reorder(gene, logFC), logFC, fill = LRG_sources)) +
   geom_col(width = .72, color = "grey25", linewidth = .3) +
-  geom_text(aes(label = lab, y = logFC + sign(logFC) * 0.18), size = 4.2, na.rm = TRUE) +
-  coord_flip() + theme_bw(base_size = 8) +
+  geom_text(aes(label = lab, y = logFC + sign(logFC) * 0.10), size = 4.2, na.rm = TRUE) +
+  coord_flip() + theme_bw(base_size = 10) +
   labs(x = NULL, y = "log2FC (DN versus Control)", fill = "LRG source", tag = "B",
        title = "Differentially expressed candidate LRGs (n = 11)") +
   scale_y_continuous(breaks = -3:1, limits = c(-3.5, 1.2)) +
@@ -251,7 +254,7 @@ mk_bar <- function(d, n, ttl, tag) {
   ggplot(d, aes(Count, lab, fill = logFDR)) + geom_col(width = .7) +
     scale_fill_viridis_c(option = "cividis",
                          name = expression(log[10](adjusted~P))) +
-    theme_bw(base_size = 8) + ylab(NULL) + ggtitle(ttl) + labs(tag = tag) +
+    theme_bw(base_size = 10) + ylab(NULL) + ggtitle(ttl) + labs(tag = tag) +
     theme(plot.title = element_text(size = 10), axis.title = element_text(size = 9))
 }
 fp1 <- mk_bar(ego, 10, "GO BP (top DEGs)", "A")
@@ -267,7 +270,7 @@ fp3 <- ggplot(topg, aes(NES, lab)) +
   geom_text(aes(x = xtxt, label = nes_lab, hjust = ifelse(NES < 0, 1, 0)),
             vjust = 0.5, size = 2.85, color = "grey15", show.legend = FALSE) +
   scale_x_continuous(expand = expansion(mult = 0.02, add = 1.9)) +
-  theme_bw(base_size = 8) + ylab(NULL) +
+  theme_bw(base_size = 10) + ylab(NULL) +
   ggtitle("GSEA (Reactome, top 4 up- and top 4 down-regulated)") + labs(tag = "C") +
   theme(axis.title = element_text(size = 9))
 grDevices::png(file.path(fig_dir, "Fig5_enrichment.png"),
@@ -288,20 +291,20 @@ mp1 <- ggplot(fl, aes(lambda, cvm)) +
   geom_errorbar(aes(ymin = cvlo, ymax = cvup), color = "grey70") +
   geom_point(color = "#D55E00", size = .9) + scale_x_log10(breaks = brks) +
   geom_vline(xintercept = fl$lambda[fl$is_1se], linetype = 2) +
-  theme_bw(base_size = 8) + ylab("Binomial deviance") + xlab("lambda (log scale)") +
+  theme_bw(base_size = 10) + ylab("Binomial deviance") + xlab("lambda (log scale)") +
   ggtitle("LASSO CV (lambda.1se)") + labs(tag = "A") +
   theme(plot.title = element_text(size = 10))
 fs <- fread("results/frozen/svm_rfe_curve.csv")
 mp2 <- ggplot(fs, aes(k, accuracy)) +
   geom_line(color = "#0072B2") + geom_point(size = 1.5) +
   geom_vline(xintercept = fs$k[fs$is_best], linetype = 2) +
-  theme_bw(base_size = 8) + xlab("Number of features") + ylab("CV accuracy") +
+  theme_bw(base_size = 10) + xlab("Number of features") + ylab("CV accuracy") +
   ggtitle(sprintf("SVM-RFE (optimum k = %d)", fs$k[fs$is_best])) + labs(tag = "B") +
   theme(plot.title = element_text(size = 10))
 fx <- fread("results/frozen/xgb_importance.csv")
 mp3 <- ggplot(head(fx, 10), aes(reorder(Feature, Gain_pct), Gain_pct)) +
   geom_col(fill = "#E69F00", width = .7) + coord_flip() +
-  theme_bw(base_size = 8) + xlab(NULL) + ylab("Gain (%)") +
+  theme_bw(base_size = 10) + xlab(NULL) + ylab("Gain (%)") +
   ggtitle("XGBoost gain (top 10)") + labs(tag = "C") +
   theme(plot.title = element_text(size = 10))
 hubexp <- do.call(rbind, lapply(hub, function(g) {
@@ -318,7 +321,7 @@ mp4 <- ggplot(hubexp, aes(gene, expr, fill = group)) +
   geom_boxplot(outlier.size = .4, linewidth = .3) +
   geom_text(data = ann, aes(x = gene, y = expr, label = lab), size = 2.8, inherit.aes = FALSE) +
   scale_fill_manual(values = c(Control = "#0072B2", DN = "#D55E00")) +
-  theme_bw(base_size = 8) + xlab(NULL) + ylab("Expression (log2)") +
+  theme_bw(base_size = 10) + xlab(NULL) + ylab("Expression (log2)") +
   ggtitle("Hub gene expression (training)") + labs(tag = "D") +
   theme(legend.position = "bottom", plot.title = element_text(size = 8.5))
 rocs <- lapply(hub, function(g) roc(y, Xdf[[g]], quiet = TRUE))
@@ -356,7 +359,7 @@ mp5 <- ggplot(roc_df, aes(fpr, tpr, color = gene, linetype = gene)) +
   scale_x_continuous(expand = c(0, 0), limits = c(0, 1)) +
   scale_y_continuous(expand = c(0, 0), limits = c(0, 1)) +
   coord_equal() +
-  theme_bw(base_size = 8) + xlab("1 \u2212 Specificity") + ylab("Sensitivity") +
+  theme_bw(base_size = 10) + xlab("1 \u2212 Specificity") + ylab("Sensitivity") +
   ggtitle("Single-gene ROC (training)") + labs(tag = "E") +
   theme(plot.title = element_text(size = 10))
 grDevices::png(file.path(fig_dir, "Fig6_ml_screening.png"),
@@ -414,19 +417,43 @@ s273 <- BETA[["int"]] + BETA[["PDK2"]] * zrow(as.numeric(M["PDK2", ])) +
         BETA[["PDK4"]] * zrow(as.numeric(M["PDK4", ]))
 roc_list[["GSE273763"]] <- roc(y273, s273, quiet = TRUE)
 stopifnot(abs(round(as.numeric(auc(roc_list[["GSE273763"]])), 3) - 0.805) < 0.001)
+# GSE30528 as-trained curve (training direction, AUC 0.094), shown dotted
+# right after the oriented one. pROC's default "<auto>" direction flips this
+# cohort (auto AUC 0.906, the direction-invariant value reported in Table 2
+# with the reversal footnote); direction = "<" keeps the training direction
+# (both genes down in DN in training), matching Table S18a's as-trained column.
+i528 <- match("GSE30528 (glomeruli)", names(roc_list))
+e528 <- readRDS("data/GSE30528_expr_symbol.rds")
+p528 <- read.csv("data/GSE30528_pheno.csv", stringsAsFactors = FALSE)
+k528 <- p528$group %in% c("DKD", "Control")
+roc_list <- c(roc_list[seq_len(i528)],
+              list(`GSE30528 (training-direction)` =
+                roc(as.integer(p528$group[k528] == "DKD"),
+                    scf(e528[, k528, drop = FALSE]),
+                    quiet = TRUE, direction = "<")),
+              roc_list[-seq_len(i528)])
+stopifnot(abs(round(as.numeric(auc(roc_list[["GSE30528 (training-direction)"]])), 3) - 0.094) < 0.0015)
+stopifnot(abs(round(as.numeric(auc(roc_list[["GSE30528 (glomeruli)"]])), 3) - 0.906) < 0.0015)
 oi8 <- c("#000000", "#E69F00", "#56B4E9", "#0072B2", "#D55E00", "#AD8A00", "#CC79A7", "#999999")
 lt8 <- c("solid", "solid", "solid", "longdash", "longdash", "dashed", "dashed", "dotdash")
 nm <- names(roc_list)
 names(roc_list) <- sprintf("%s (AUC %.3f)", nm, sapply(roc_list, function(r) as.numeric(auc(r))))
+# the reversal marker stays ASCII: this R's native encoding cannot map
+# U+2021 (enc2native fails), so the reversal is signalled by the paired
+# dotted training-direction curve and the ASCII caption, not a dagger glyph
 cols <- setNames(rep(oi8, length.out = length(roc_list)), names(roc_list))
 lts <- setNames(rep(lt8, length.out = length(roc_list)), names(roc_list))
+cols["GSE30528 (training-direction) (AUC 0.094)"] <- cols["GSE30528 (glomeruli) (AUC 0.906)"]
+lts["GSE30528 (training-direction) (AUC 0.094)"] <- "dotted"
 p7 <- ggroc(roc_list, linewidth = .65) +
   geom_abline(slope = 1, intercept = 1, linetype = 3) +
   scale_color_manual(values = cols) + scale_linetype_manual(values = lts) +
   guides(linetype = "none", color = guide_legend(nrow = 3, byrow = TRUE)) +
-  theme_bw(base_size = 8) + coord_equal() +
-  labs(color = NULL) +
-  theme(legend.position = "bottom", legend.text = element_text(size = 8), plot.title = element_text(size = 10))
+  theme_bw(base_size = 10) + coord_equal() +
+  labs(color = NULL,
+     caption = "GSE30528 (glomeruli): direction reversed; dotted curve = training-direction score (AUC 0.094; Table 2)") +
+  theme(legend.position = "bottom", legend.text = element_text(size = 8),
+        plot.title = element_text(size = 10), plot.caption = element_text(size = 8, hjust = 0))
 grDevices::png(file.path(fig_dir, "Fig7A_validation_roc.png"),
                 width = 6.85, height = 5.6, units = "in", res = 600)
 print(p7)
@@ -434,12 +461,14 @@ grDevices::dev.off()
 cat("Fig7A done\n")
 
 # ============================================================
-# Fig 7B: calibration GSE142025 (recalibrated score)
+# Fig 7B: calibration GSE142025 (frozen score)
 # ============================================================
 y3 <- as.integer(p14$group[k3] != "Control")
 s3 <- scf(e14[, k3, drop = FALSE])
-g1 <- glm(y3 ~ s3, family = binomial)
-p_hat <- fitted(g1)
+# frozen probabilities: the frozen linear predictor mapped through the logistic
+# inverse, with NO cohort-level recalibration (the recalibrated version is in
+# Supplementary Table S16); ESM_23 grounding: MAE 0.084, Emax 0.309, Brier 0.062
+p_hat <- 1 / (1 + exp(-s3))
 png(file.path(fig_dir, "Fig7B_calibration_GSE142025.png"),
     width = 2060, height = 2060, res = 600, pointsize = 10)
 # The statistics block val.prob draws by default is switched off
@@ -454,19 +483,23 @@ dostats <- c("Brier", "Emax", "Eavg", "S:p")
 stopifnot(all(dostats %in% names(vp)))
 px_x <- function(p) grconvertX(p, "device", "user")
 px_y <- function(p) grconvertY(p, "device", "user")
-rect(px_x(458), px_y(780), px_x(1050), px_y(454), col = "white", border = NA)  # white panel behind the statistics block
-text(0, 0.99, paste(dostats, collapse = "\n"), adj = c(0, 1), cex = 0.7)
+# block geometry computed from the cex-0.9 line height instead of hard-coded
+# pixel positions, so it survives the size change
+lh <- strheight("Brier", cex = 0.9)
+rect(-0.01, 0.99 + 0.6 * lh, px_x(760), 0.99 - 4.4 * lh,
+     col = "white", border = NA)  # white panel behind the statistics block
+text(0, 0.99, paste(dostats, collapse = "\n"), adj = c(0, 1), cex = 0.9)
 vals <- format(round(vp[dostats], 3), trim = TRUE)
 # right-aligned at the width of one d.ddd value, so the digits line up in a
 # column and a minus sign sticks out to the left
-text(px_x(697) + strwidth("0.984", cex = 0.7), 0.99, paste(vals, collapse = "\n"),
-     adj = c(1, 1), cex = 0.7)
-title("Calibration - GSE142025 (recalibrated)")
+text(px_x(720) + strwidth("0.984", cex = 0.9), 0.99, paste(vals, collapse = "\n"),
+     adj = c(1, 1), cex = 0.9)
+title("Calibration - GSE142025 (frozen score)")
 legend("bottomright", legend = c("Ideal", "Logistic calibration", "Nonparametric"),
        lty = c(1, 1, 3), lwd = c(6, 1, 1), col = c(gray(0.85), "black", "black"),
-       cex = 0.7, bty = "o", bg = "white", box.col = "white", inset = 0.02)
+       cex = 0.9, bty = "o", bg = "white", box.col = "white", inset = 0.02)
 dev.off()
-cat("Fig7B done; Eavg", vp["Eavg"], "Emax", vp["Emax"], "Brier", vp["Brier"], "\n")
+cat("Fig7B done; Eavg", vp["Eavg"], "Emax", vp["Emax"], "Brier", vp["Brier"], "S:p", vp["S:p"], "\n")
 
 # ============================================================
 # Fig 7C: DCA GSE142025 (manual net benefit, Okabe-Ito)
@@ -476,7 +509,7 @@ nb <- function(thr, pred, outcome) {
   n <- length(outcome)
   tp / n - fp / n * (thr / (1 - thr))
 }
-thresholds <- seq(0.05, 0.95, by = 0.05)
+thresholds <- seq(0.05, 0.40, by = 0.05)   # clinically relevant range for this high-prevalence biopsy cohort
 nb_sig <- sapply(thresholds, nb, pred = p_hat, outcome = y3)
 nb_all <- sapply(thresholds, function(t) { prev <- mean(y3); prev - (1 - prev) * t / (1 - t) })
 df_dca <- rbind(
@@ -489,9 +522,10 @@ p7c <- ggplot(df_dca, aes(thr, nb, color = curve, linetype = curve)) +
                                 `Treat none` = "#000000")) +
   scale_linetype_manual(values = c(Signature = "solid", `Treat all` = "longdash",
                                    `Treat none` = "dashed")) +
-  theme_bw(base_size = 8) +
+  theme_bw(base_size = 10) +
   xlab("Threshold probability") + ylab("Net benefit") +
-  ggtitle("Decision curve analysis - GSE142025") + labs(tag = "C") +
+  ggtitle("Decision curve analysis - GSE142025 (frozen score)") + labs(tag = "C") +
+  coord_cartesian(ylim = c(0, 0.85)) +
   theme(legend.position = "bottom", legend.title = element_blank(),
         plot.title = element_text(size = 10), axis.title = element_text(size = 9),
         axis.text = element_text(size = 8))
@@ -520,7 +554,7 @@ p8a <- ggplot(dfi, aes(cell, score, fill = group)) +
   geom_text(data = ann8, aes(x = cell, y = score, label = lab), size = 2.9, inherit.aes = FALSE) +
   scale_x_discrete(labels = function(x) gsub("_", " ", x)) +
   scale_fill_manual(values = c(Control = "#2166AC", DN = "#B2182B")) +
-  theme_bw(base_size = 8) + xlab(NULL) + ylab("ssGSEA score") +
+  theme_bw(base_size = 10) + xlab(NULL) + ylab("ssGSEA score") +
   ggtitle(sprintf("Immune infiltration (significant cells, n = %d of 18; BH across 18 tests)",
                   length(sig_cells))) +
   labs(tag = "A") +
@@ -568,26 +602,27 @@ umap_df <- data.frame(UMAP1 = umap_emb[, 1], UMAP2 = umap_emb[, 2],
 np1 <- ggplot(umap_df, aes(UMAP1, UMAP2, color = celltype)) +
   geom_point(size = 0.2, alpha = 0.6) +
   scale_color_manual(values = c(
-    "#000000", "#E69F00", "#56B4E9", "#0072B2", "#D55E00",
-    "#F0E442", "#CC79A7", "#009E73", "#999999", "#8B4513",
-    "#FF6600", "#32CD32", "#8A2BE2", "#20B2AA", "#DC143C"), name = NULL) +
-  theme_bw(base_size = 8) + ggtitle("Cell types") + labs(tag = "A") +
+    "#000000", "#E69F00", "#0072B2", "#009E73", "#CC79A7",
+    "#F0E442", "#C72585", "#56B4E9", "#8B4513", "#999999",
+    "#D55E00", "#B2AA00", "#5C1F8A", "#00A0B0", "#7F6B4F"), name = NULL) +
+  guides(color = guide_legend(override.aes = list(size = 3.5, alpha = 1))) +
+  theme_bw(base_size = 10) + ggtitle("Cell types") + labs(tag = "A") +
   theme(legend.position = "right", legend.text = element_text(size = 8),
         plot.title = element_text(size = 9))
 np2 <- ggplot(umap_df, aes(UMAP1, UMAP2, color = PDK4_expr)) +
   geom_point(size = 0.2, alpha = 0.7) +
   scale_color_gradient(low = "grey92", high = "#E41A1C", name = "PDK4") +
-  theme_bw(base_size = 8) + ggtitle("PDK4 expression") + labs(tag = "B") +
+  theme_bw(base_size = 10) + ggtitle("PDK4 expression") + labs(tag = "B") +
   theme(legend.position = "right", legend.key.width = unit(6, "pt"),
         plot.title = element_text(size = 9))
 np3 <- ggplot(pdk4_rates, aes(x = type, y = rate)) +
-  geom_col(fill = "#E41A1C", width = 0.7) + theme_bw(base_size = 8) +
+  geom_col(fill = "#E41A1C", width = 0.7) + theme_bw(base_size = 10) +
   xlab(NULL) + ylab("PDK4 detection rate (%)") + ggtitle("PDK4 detection rate") +
   labs(tag = "C") + theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8),
         plot.title = element_text(size = 9)) +
   ylim(0, 75)
 np4 <- ggplot(pdk2_rates, aes(x = type, y = rate)) +
-  geom_col(fill = "#377EB8", width = 0.7) + theme_bw(base_size = 8) +
+  geom_col(fill = "#377EB8", width = 0.7) + theme_bw(base_size = 10) +
   xlab(NULL) + ylab("PDK2 detection rate (%)") + ggtitle("PDK2 detection rate") +
   labs(tag = "D") + theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8),
         plot.title = element_text(size = 9)) +

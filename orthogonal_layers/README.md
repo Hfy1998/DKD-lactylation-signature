@@ -49,6 +49,7 @@ rollups (1,687 and 1,108 rows). The layers are analyzed as orthogonal evidence, 
 | s24_meta.py | Batched SignatureMeta metadata fetch (compound, cell line, dose, time, MoA) | signaturemeta_all.json |
 | s28_build_table.py | Enrich ranked rows with metadata; per-compound aggregation | enriched_rows.json, aggregate_compounds.json |
 | s34_build_table.py | Build the deliverable table from saved responses (no API calls) | TableB3_ilincs_reversers.csv (= S26; ESM_34) |
+| s34b_gc_dedup_enrich.py | Glucocorticoid-cluster audit of the top-120 reversers (offline from the saved responses): re-annotation, deduplication to unique perturbagen identifiers, HCC515 concentration; the audit adds the SUMMARY row shipped with ESM_34/Table S26 | TableB3b_gc_cluster_audit.csv |
 
 `downloads/concordances_LIB_2.json` and `downloads/concordances_LIB_2_rankedNeg.json`
 (included) are the archived 3-November-2026 iLINCS API responses for the
@@ -73,6 +74,6 @@ Place the inputs in each module folder (`downloads/` subdirectory unless noted),
 Run order: B1 map_uniprot2 -> analyze_pxd041884 -> lactate_axis_panel -> acetylome_inventory ->
 pepxml_axis_psms -> iprox_analyze; B4 s0 -> s1 -> s2 -> s3 -> s4 -> s5 ->
 finalize_pdk_summary -> s6 -> s6b -> lrg sweeps; B3 s3 -> s22 -> s23 -> s24 -> s28 ->
-s34. Then `python assemble_esm_tables.py` rebuilds ESM_29-ESM_34.
+s34 -> s34b. Then `python assemble_esm_tables.py` rebuilds ESM_29-ESM_34.
 
 Module and script numbering follows the original analysis order (B1, B3, B4; there is no B2). In `TableB3_ilincs_reversers.csv`, `also_in_top120_alt_query` marks rows whose signature also appears in the results of the alternate LIB_5 query (top 600 up / top 150 down); the table itself is built from the full-DEG LIB_5 query.

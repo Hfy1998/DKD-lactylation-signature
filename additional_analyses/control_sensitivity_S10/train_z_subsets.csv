@@ -1,0 +1,5 @@
+context,n_case,n_ctrl,AUC_training_z
+GSE142025_early,6,9,0.963
+GSE142025_advanced,21,9,0.995
+GSE104948_GPL22945_DNvsTN,7,3,0.905
+GSE104948_GPL24120_DNvsTN,5,2,1

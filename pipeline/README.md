@@ -19,6 +19,10 @@ python 15_strip_panel_titles.py --apply  # erase in-panel titles duplicated by t
 
 Random seed = 42 throughout. Each step checks for its output before running; delete `results/` to force a full re-run.
 
+### Frozen model, RNG alignment, and version tolerance
+
+Step 8 freezes the canonical deviance-criterion fit (`cv.glmnet`, default `type.measure = "deviance"`; the `auc_criterion` column is kept for schema compatibility). The seed is restarted (`set.seed(42)`) and the reference call sequence replayed (23-gene CV fit -> full SVM-RFE ranking -> auxiliary fold draw -> hub-gene CV fit), pinning the RNG stream so that the frozen coefficients and the 200-sample bootstrap of the same step follow the same draws as the reference run. The frozen values are then asserted against the reference coefficients with `stopifnot(all.equal(..., tolerance = 1e-8))`, which halts on software-version drift. The shipped `frozen/` outputs are value-checked, not byte-identical: CSV float formatting and row order can vary across package versions.
+
 ## Pipeline
 
 | Step | Script | Output |
@@ -64,4 +68,4 @@ Random seed = 42 throughout. Each step checks for its output before running; del
 - `results/supplement/` — named supplementary-table copies: `TableS5_training_cutoff_transfer.csv` (Table S5), `TableS16_gse273763_calibration_dual.csv` (Table S16), and the full proteome tables `TableS22_FFPE_proteome_full.csv` / `TableS24_glomerular_proteome_full.csv` (produced in code_repo_B/B1, not by this pipeline; Tables S22 / S24 carry the panel rows; these supplementary-table copies are in the GitHub mirror under pipeline/results/supplement/, not in this zip)
 - `figures/*.tif` — 9 publication-ready figure canvases (in-panel titles erased by the step-15 panel-title removal step)
 
-Exploratory sensitivity analyses (S9, S10, S15a/b, S17, DeLong comparisons, head-to-head paired bootstrap) ship with their frozen outputs in `additional_analyses/` (see its README); they are not part of the one-command pipeline.
+Exploratory sensitivity analyses (S9, S10, S15a/b, S17, S28, S31, DeLong comparisons, bootstrap AUC confidence intervals, head-to-head paired bootstrap) ship with their frozen outputs in `additional_analyses/` (see its README); they are not part of the one-command pipeline.

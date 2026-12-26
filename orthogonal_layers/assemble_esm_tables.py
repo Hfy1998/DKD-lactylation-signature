@@ -20,8 +20,9 @@ def read_csv(folder, name):
 
 
 def write_csv(path, header, rows):
-    with open(path, "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.writer(f, lineterminator="\r\n")
+    # shipped-table conventions: no BOM, LF line endings
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(header)
         w.writerows(rows)
 
@@ -119,10 +120,22 @@ write_csv(os.path.join(BASE, "ESM_29.csv"), h28, rows28)
 # ---- ESM_30 / ESM_34: verbatim copies of the module deliverables ----
 for src, dst in [(os.path.join(B1, "TableB1_acetylome_inventory.csv"), "ESM_30.csv"),
                  (os.path.join(B3, "TableB3_ilincs_reversers.csv"), "ESM_34.csv")]:
-    text = open(src, encoding="utf-8-sig", newline="").read()
+    text = open(src, encoding="utf-8-sig", newline="").read().replace("\r\n", "\n")
     if not text.endswith("\n"):
         text += "\n"
-    with open(os.path.join(BASE, dst), "w", encoding="utf-8-sig", newline="") as f:
+    if dst == "ESM_34.csv":
+        # SUMMARY row of the s34b glucocorticoid-cluster audit
+        # (TableB3b_gc_cluster_audit.csv): 23 of the top 120 reversers are
+        # glucocorticoid perturbations (18 unique perturbagen identifiers);
+        # 22 of the 23 signatures in the HCC515 cell line; exploratory signal
+        # counting, not a library-wide enrichment test.
+        text += ('SUMMARY,,,,,,,,,,,,"glucocorticoid perturbations: 23 of the top 120 '
+                 'reversing signatures (18 unique perturbagen identifiers); 22 of the 23 '
+                 'signatures in the HCC515 cell line; exploratory signal counting, not a '
+                 'library-wide enrichment test"\n')
+    # shipped conventions: ESM_30 without BOM, ESM_34 with BOM (plus the SUMMARY row)
+    enc = "utf-8" if dst == "ESM_30.csv" else "utf-8-sig"
+    with open(os.path.join(BASE, dst), "w", encoding=enc, newline="") as f:
         f.write(text)
 
 

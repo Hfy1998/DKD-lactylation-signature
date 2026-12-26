@@ -1,0 +1,16 @@
+context,n_case,n_ctrl,AUC,boot_lo,boot_hi,delong_lo,delong_hi,note
+GSE96804_train,41,20,1,1,1,1,1,Table 2; complete separation expected
+GSE30528_glomeruli,9,13,0.906,0.735,1,0.761,1,Table 2
+GSE30529_tubules,10,12,0.65,0.35,0.9,0.355,0.945,Table 2
+GSE142025_allDN,27,9,0.992,0.963,1,0.972,1,Table 2
+GSE142025_early,6,9,0.889,0.667,1,0.7,1,Table 2
+GSE142025_advanced,21,9,1,1,1,1,1,Table 2; complete separation expected
+GSE104948_pooled,12,5,1,1,1,1,1,Table 2; complete separation expected
+DN_vs_TN_GPL22945,7,3,1,1,1,1,1,Table 2 platform row (z within comparison subset)
+DN_vs_LD_GPL22945,7,18,1,1,1,1,1,Table 2 platform row (z within comparison subset)
+DN_vs_TN_GPL24120,5,2,0.6,0.2,1,0.063,1,Table 2 platform row (z within comparison subset)
+DN_vs_LD_GPL24120,5,3,1,1,1,1,1,Table 2 platform row (z within comparison subset)
+DN_vs_HT_GPL24120,5,15,0.68,0.427,0.893,0.44,0.92,Table 2 platform row (z within comparison subset)
+DN_vs_LD_pooled,12,21,1,1,1,1,1,"Table S10; per-platform z, pooled"
+DN_vs_HT_GPL24120_subsetz,5,15,0.68,0.427,0.893,0.44,0.92,Table S10 ESM_13 row; z within comparison subset
+GSE273763_FFPE,50,13,0.805,0.695,0.902,0.7,0.909,Table 2

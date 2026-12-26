@@ -1,0 +1,7 @@
+cohort,analysis,raw,raw_p,adjusted,adjusted_p,n,note
+GSE96804_train,signature_group_rho,0.813,1.7e-15,0.57,,61,Spearman with group; stress genes: FOS+DUSP1+ZFP36+HSPA1A+HSPA1B
+GSE96804_train,PDK2_macro_rho,-0.585,,-0.467,,61,partial Spearman controlling stress score
+GSE96804_train,PDK4_macro_rho,-0.547,,-0.363,,61,partial Spearman controlling stress score
+GSE142025,signature_group_rho,0.738,2.81e-07,0.547,,36,Spearman with group; stress genes: FOS+DUSP1+ZFP36+HSPA1A+HSPA1B
+GSE142025,PDK2_macro_rho,-0.844,,-0.874,,36,partial Spearman controlling stress score
+GSE142025,PDK4_macro_rho,-0.341,,-0.186,,36,partial Spearman controlling stress score
