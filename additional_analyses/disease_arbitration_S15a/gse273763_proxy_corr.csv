@@ -1,0 +1,5 @@
+analysis,estimate,lo,hi,n1,n2,p,note
+score_vs_tub_GSE273763,-0.245,,,63,,0.05314,"FFPE matrix M, log2CPM caliber; Spearman exact = FALSE"
+score_vs_fib_GSE273763,0.261,,,63,,0.03845,"FFPE matrix M, log2CPM caliber; Spearman exact = FALSE"
+score_vs_tub_GSE273763,-0.274,,,63,,0.02993,"FFPE matrix M, medianRatio caliber; Spearman exact = FALSE"
+score_vs_fib_GSE273763,0.205,,,63,,0.1063,"FFPE matrix M, medianRatio caliber; Spearman exact = FALSE"

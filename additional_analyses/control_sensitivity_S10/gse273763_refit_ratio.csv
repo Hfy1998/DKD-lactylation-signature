@@ -1,0 +1,5 @@
+metric,value
+within_z_SD_PDK2,0.4465
+within_z_SD_PDK4,0.796
+weight_ratio_within_z,1.295
+weight_ratio_training_anchor,3.049

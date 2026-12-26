@@ -114,40 +114,46 @@ plat <- c(GSE104948_pooled = "GSE104948", `GSE104948_GPL22945` = "GSE104948-GPL2
           `GSE104948_GPL24120` = "GSE104948-GPL24120")
 for (nm in names(plat)) {
   e <- readRDS(paste0("data/", plat[[nm]], "_expr_symbol.rds"))
-  p <- read.csv(paste0("data/", plat[[nm]], "_pheno.csv"), stringsAsFactors = FALSE)
-  add_ctx(nm, e[, p$group %in% c("DN", "Control"), drop = FALSE],
-          as.integer(p$group[p$group %in% c("DN", "Control")] == "DN"))
+  if (nm == "GSE104948_pooled") {
+    p <- read.csv("data/GSE104948_pheno.csv", stringsAsFactors = FALSE)
+  } else {
+    # platform phenotypes derive from the Sample_title field (as in 19b); the
+    # per-platform pheno CSVs are not part of the workspace
+    ml <- readLines(paste0("data/", plat[[nm]], "_meta.txt"), warn = FALSE)
+    gsm <- trimws(gsub('^"|"$', "", strsplit(sub("^[^\t]*\t", "", ml[grepl("^!Sample_geo_accession", ml)][1]), "\t", fixed = TRUE)[[1]]))
+    ttl <- trimws(gsub('^"|"$', "", strsplit(sub("^[^\t]*\t", "", ml[grepl("^!Sample_title", ml)][1]), "\t", fixed = TRUE)[[1]]))
+    grp <- sub("^[A-Z][0-9]+-Glom-", "", sub("[0-9]+$", "", ttl))
+    p <- data.frame(gsm = gsm, group = ifelse(grp == "TN", "Control", grp), stringsAsFactors = FALSE)
+    p <- p[match(colnames(e), p$gsm), ]
+    stopifnot(!anyNA(p$group))
+  }
+  keep <- p$group %in% c("DN", "Control")
+  add_ctx(nm, e[, keep, drop = FALSE], as.integer(p$group[keep] == "DN"))
 }
 
-# GSE273763 under two normalizations (same samples, not independent)
+# GSE273763 (FFPE, raw integer counts): log2(CPM+1) primary caliber and
+# DESeq2 median-of-ratios sensitivity, both computed from the same matrix M
 g273_dir <- "data/GSE273763"
 M273 <- read.table(gzfile(file.path(g273_dir, "GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz")),
                    sep = "\t", header = TRUE, row.names = 1, check.names = FALSE)
 colnames(M273) <- gsub("\\s+", "", colnames(M273))
-M273 <- as.matrix(M273)
+M273 <- as.matrix(M273); storage.mode(M273) <- "numeric"
 y273 <- as.integer(grepl("DKD", colnames(M273)))
-orient_ext <- c(PDK2 = -1, PDK4 = -1, PTGS2 = -1, NFE2L2 = -1)
-add_ctx("GSE273763_submitter", M273, y273, orient_ext)
-cnt <- read.table(gzfile(file.path(g273_dir, "GSE273763_countsmatrix.txt.gz")),
-                  sep = "\t", header = TRUE, row.names = 1, check.names = FALSE)
-colnames(cnt) <- gsub("\\s+", "", colnames(cnt))
-sym <- unname(mapIds(org.Hs.eg.db, keys = rownames(cnt), column = "SYMBOL",
-                     keytype = "ENSEMBL"))
-keep <- !is.na(sym) & sym != ""
-cnt <- as.matrix(cnt[keep, ]); sym <- sym[keep]
-if (anyDuplicated(sym)) {
-  libsum <- rowSums(cnt)
-  kp <- tapply(seq_along(sym), sym, function(i) i[which.max(libsum[i])])
-  cnt <- cnt[as.integer(kp), ]; sym <- sym[as.integer(kp)]
+norm_cpm <- function(m) log2(t(t(m) / colSums(m)) * 1e6 + 1)
+norm_mor <- function(m) {
+  g <- m[rowSums(m > 0) == ncol(m), , drop = FALSE]
+  ref <- exp(rowMeans(log(g)))
+  size <- apply(sweep(g, 1, ref, "/"), 2, median)
+  log2(sweep(m, 2, size, "/") + 1)
 }
-rownames(cnt) <- sym
-cpm <- log2(sweep(cnt, 2, colSums(cnt), "/") * 1e6 + 1)
-add_ctx("GSE273763_log2cpm", cpm, y273, orient_ext)
+orient_ext <- c(PDK2 = -1, PDK4 = -1, PTGS2 = -1, NFE2L2 = -1)
+add_ctx("GSE273763_log2CPM", norm_cpm(M273), y273, orient_ext)
+add_ctx("GSE273763_medianRatio", norm_mor(M273), y273, orient_ext)
 
-TABLE2 <- c(GSE30528_glom = 0.906, GSE30529_tub = 0.650, GSE142025_allDN = 0.992,
+TABLE2 <- c(GSE30528_glom = 0.094, GSE30529_tub = 0.650, GSE142025_allDN = 0.992,
             GSE142025_early = 0.889, GSE142025_advanced = 1.000,
             GSE104948_pooled = 1.000, `GSE104948_GPL22945` = 1.000,
-            `GSE104948_GPL24120` = 0.600, GSE273763_submitter = 0.805)
+            `GSE104948_GPL24120` = 0.600, GSE273763_log2CPM = 0.669)
 
 rows <- list()
 for (nm in names(ctx)) {
@@ -187,8 +193,8 @@ mz <- s18[context != "GSE96804_train" & feature == "PTGS2+NFE2L2_meanz"]
 cat(sprintf("10-context signature: mean = %.3f, min = %.3f | mean-z pair: min = %.3f\n",
             sig_mean, sig_min, min(mz$AUC_oriented)))
 chk <- s18[feature == "PDK2/PDK4_signature" & !is.na(Table2)]
-cat("Table 2 orientation comparison:",
-    all(chk$AUC_oriented == chk$Table2), "\n")
+cat("Table 2 orientation comparison (as-trained main cells):",
+    all(chk$AUC_as_trained == chk$Table2), "\n")
 
 # ============================================================
 # 3. Summary marker

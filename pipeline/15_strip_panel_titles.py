@@ -37,10 +37,12 @@ FIGS = {
         "b": (412, 2601, 1861, 1967),           # panel a (Venn) has no title; +243 px after the label fix
     },
     "Fig6_ml_screening.tif": {                  # main-text Fig. 4 (a-e)
-        "a": (389, 1315, 176, 265),
+        # a/c/d re-measured 2026-12-27 for the k-grid 1:23 re-render (the
+        # top-row panels re-flowed; d's title widened with the 2-hub boxplot)
+        "a": (424, 1353, 174, 267),
         "b": (1704, 2735, 177, 265),
-        "c": (3115, 3945, 177, 266),
-        "d": (388, 1358, 1776, 1853),
+        "c": (3126, 3958, 174, 268),
+        "d": (423, 1397, 1774, 1855),
         "e": (2800, 3890, 1760, 1860),
     },
     "Fig7_validation.tif": {                    # main-text Fig. 5 (b calibration, c DCA; a has no title)

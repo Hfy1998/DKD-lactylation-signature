@@ -67,8 +67,11 @@ FIGS = {
         x={"a": 90, "b": 90, "c": 90}),
     "Fig6_ml_screening.tif": dict(
         xh=64,
-        zones={"a": (30, 260, 40, 240), "b": (1330, 1580, 40, 240),
-               "c": (2680, 2960, 40, 240), "d": (30, 260, 1640, 1840),
+        # b/c x0 pulled inside the y-axis tick-label strip (k-grid 1:23 moved
+        # the top tick labels up into the old band; leftmost-candidate rule
+        # would otherwise erase a tick label instead of the native tag)
+        zones={"a": (30, 260, 40, 240), "b": (1360, 1580, 40, 240),
+               "c": (2695, 2960, 40, 240), "d": (30, 260, 1640, 1840),
                "e": (2480, 2700, 1640, 1840)},
         rows={"abc": 176, "de": 1782}, singles={},
         x={"a": 88, "b": 1416, "c": 2764, "d": 88, "e": 2662}),

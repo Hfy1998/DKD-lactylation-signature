@@ -35,20 +35,20 @@ fwrite(data.frame(lambda = cvfit$lambda, cvm = cvfit$cvm, cvlo = cvfit$cvlo,
                   cvup = cvfit$cvup, is_1se = cvfit$lambda == cvfit$lambda.1se),
        "results/frozen/lasso_curve.csv")
 
-# ========== 2) SVM-RFE curve (one ranking per fold, k = 2..12) ==========
+# ========== 2) SVM-RFE curve (one ranking per fold, k = 1..23) ==========
 svm_rfe_rank <- function(Xm, yy) {
   feats <- colnames(Xm); ranked <- character(0)
   while (length(feats) > 1) {
     m <- svm(Xm[, feats, drop = FALSE], yy, kernel = "linear", scale = FALSE)
     w <- (t(m$coefs) %*% m$SV)^2
     wr <- as.vector(w); names(wr) <- feats
-    rem <- names(which.min(wr)); ranked <- c(rem, ranked); feats <- setdiff(feats, rem)
+    rem <- names(which.min(wr)); ranked <- c(ranked, rem); feats <- setdiff(feats, rem)
   }
   c(ranked, feats)
 }
 yf <- factor(y, levels = c(0, 1), labels = c("Ctrl", "DN"))
 rk <- svm_rfe_rank(X, yf)
-sizes <- 2:min(12, ncol(X))
+sizes <- 1:min(23, ncol(X))
 folds <- sample(rep(1:10, length.out = nrow(X)))
 fold_rank <- lapply(1:10, function(f) {
   tr <- folds != f; svm_rfe_rank(X[tr, , drop = FALSE], yf[tr])
@@ -85,10 +85,7 @@ fwrite(imp, "results/frozen/xgb_importance.csv")
 xgb_genes <- head(imp$Feature, 10)
 
 # ========== 4) Consistency with step 7 ==========
-hub <- Reduce(intersect, list(lasso_genes, svm_genes, xgb_genes))
-if (length(hub) < 2) {
-  cn <- table(c(lasso_genes, svm_genes, xgb_genes)); hub <- names(cn)[cn >= 2]
-}
+cn <- table(c(lasso_genes, svm_genes, xgb_genes)); hub <- names(cn)[cn >= 2]
 hub_ref <- readLines("results/hub_genes.txt")
 stopifnot(identical(sort(hub), sort(hub_ref)))
 
@@ -138,7 +135,7 @@ svm_acc_b <- function(Xb, yb) {
   fr <- lapply(1:10, function(f) {
     tr <- fb != f; svm_rfe_rank(Xb[tr, , drop = FALSE], yfb[tr])
   })
-  sz <- 2:min(12, ncol(Xb))
+  sz <- 1:min(23, ncol(Xb))
   ac <- vapply(sz, function(k) {
     a <- vapply(1:10, function(f) {
       tr <- fb != f; sel <- tail(fr[[f]], k)
@@ -165,8 +162,7 @@ for (b in seq_len(B)) {
                   nrounds = max(cvbb$best_iteration, 10), nthread = 2)
   xb <- head(xgb.importance(model = bstb)$Feature, 10)
   sbg <- if (is.null(sb)) character(0) else sb$genes
-  hb <- Reduce(intersect, list(lb, sbg, xb))
-  if (length(hb) < 2) { cn <- table(c(lb, sbg, xb)); hb <- names(cn)[cn >= 2] }
+  cnb <- table(c(lb, sbg, xb)); hb <- names(cnb)[cnb >= 2]
   if (length(hb) == 0) next
   nh[b] <- length(hb); sel_cnt[hb] <- sel_cnt[hb] + 1L
   exact2[b] <- identical(sort(hb), c("PDK2", "PDK4"))
@@ -178,14 +174,14 @@ for (b in seq_len(B)) {
   if (length(keep_g) == 0) next
   s_app <- as.vector(Xb[, keep_g, drop = FALSE] %*% bb[keep_g, 1] + bb[1, 1])
   s_tst <- as.vector(X[, keep_g, drop = FALSE] %*% bb[keep_g, 1] + bb[1, 1])
-  app[b] <- as.numeric(auc(roc(yb, s_app, quiet = TRUE)))
-  tst[b] <- as.numeric(auc(roc(y, s_tst, quiet = TRUE)))
+  app[b] <- as.numeric(auc(roc(yb, s_app, quiet = TRUE, direction = "<")))
+  tst[b] <- as.numeric(auc(roc(y, s_tst, quiet = TRUE, direction = "<")))
   if (b %% 25 == 0) cat(sprintf("bootstrap %d/%d elapsed %.0fs\n", b, B,
                                 as.numeric(difftime(Sys.time(), t0, units = "secs"))))
 }
 valid <- !is.na(app)
 optimism <- mean(app[valid] - tst[valid])
-apparent_auc <- as.numeric(auc(roc(y, sc(train_expr), quiet = TRUE)))
+apparent_auc <- as.numeric(auc(roc(y, sc(train_expr), quiet = TRUE, direction = "<")))
 m4 <- data.frame(
   metric = c("B", "valid_B", "apparent_AUC", "mean_test_AUC", "sd_test_AUC",
              "optimism", "optimism_corrected_AUC", "exact_PDK2PDK4_freq", "mean_n_hub"),
@@ -243,6 +239,8 @@ lines <- c(lines, sprintf("coefficients: intercept=%.5f  PDK2=%.5f  PDK4=%.5f",
 lines <- c(lines, "")
 oks <- logical(0); yd <- data.frame()
 for (s in scen) {
+  # default auto orientation: deliberately matches 07's auto-caliber
+  # AUC_summary.csv reference values; do NOT pin to "<" here
   r <- roc(s$yy, s$ss, quiet = TRUE)
   ci <- coords(r, "best", ret = c("sensitivity", "specificity"),
                best.method = "youden")

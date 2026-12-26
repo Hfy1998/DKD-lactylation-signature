@@ -1,0 +1,4 @@
+feature,AUC_within_z,AUC_training_z,delta
+PDK2 (single gene),0.042,0.042,0.0
+PDK4 (single gene),0.705,0.705,0.0
+PDK2+PDK4 signature,0.669,0.84,0.171

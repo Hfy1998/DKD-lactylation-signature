@@ -192,6 +192,29 @@ if (!any(is.na(df14$tub))) {
   cat(sprintf("GSE142025 partial: raw=%.3f -> adjusted=%.3f\n", rho_raw, rho_adj))
 }
 
+# ---------- DKD-only paired bootstrap (asymmetry within DN cases) ----------
+# Independent block appended after all legacy analyses; re-seeded (42) right
+# before its own loop so every legacy random stream above is untouched
+# (the all-sample n=36 bootstrap and its P value are unchanged).
+dkd <- grp14 %in% c("Advanced_DN", "Early_DN")
+n_dkd <- sum(dkd)
+r12_d <- suppressWarnings(cor(pdk2[dkd], mac[dkd], method = "spearman"))
+r13_d <- suppressWarnings(cor(pdk4[dkd], mac[dkd], method = "spearman"))
+set.seed(42)
+bd <- replicate(B, {
+  idx <- sample.int(n_dkd, n_dkd, replace = TRUE)
+  d2 <- suppressWarnings(cor(pdk2[dkd][idx], mac[dkd][idx], method = "spearman"))
+  d3 <- suppressWarnings(cor(pdk4[dkd][idx], mac[dkd][idx], method = "spearman"))
+  if (is.na(d2) || is.na(d3)) NA else d2 - d3
+})
+bd <- bd[!is.na(bd)]
+pboot_d <- 2 * min(mean(bd <= 0), mean(bd >= 0))
+addrow(analysis = "PDK2mac_minus_PDK4mac_GSE142025_DKDonly", estimate = round(r12_d - r13_d, 3),
+       lo = round(quantile(bd, .025), 3), hi = round(quantile(bd, .975), 3),
+       n1 = n_dkd, n2 = B, note = "DKD-only paired bootstrap, B = 10000", p = sprintf("%.4g", pboot_d))
+cat(sprintf("DKD-only bootstrap diff: est=%.3f CI=(%.3f-%.3f) P=%.3g (n=%d)\n",
+            r12_d - r13_d, quantile(bd, .025), quantile(bd, .975), pboot_d, n_dkd))
+
 outdf <- rbindlist(out)
 fwrite(outdf, "results/aux/disease_arbitration.csv", na = "")
 print(outdf)

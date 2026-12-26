@@ -1,6 +1,9 @@
 # step1_immune_gse273763.R ----
 # Immune replication extended to GSE273763
-#   ssGSEA + Bindea 18 cell types (as in the main pipeline), two calibers: submitter-normalized matrix (primary) and counts -> log2CPM (sensitivity)
+#   ssGSEA + Bindea 18 cell types (as in the main pipeline), two calibers
+#   computed from the raw-count matrix M: log2(CPM+1) (primary) and DESeq2
+#   median-of-ratios (sensitivity). The legacy submitter-normalized reading
+#   and the separate quant matrix C are not used.
 #   Summary criteria: macrophage DN-up with BH < 0.05 (family of 18) and all-sample PDK2 x macrophage rho < 0, p < 0.05
 #   Column-name cleaning: remove all whitespace (including internal), assert 63 samples
 #   Also exports the marker subset needed for the NNLS B-cell proxy (same gene set as the 2_cross_deconv reference)
@@ -10,24 +13,24 @@ OUT <- "results/aux/4_new_cohort"
 
 clean_cols <- function(m) { colnames(m) <- gsub("\\s+", "", colnames(m)); m }
 
-# the two matrices
-norm <- read.table(gzfile(file.path(OUT, "GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz")),
-                   sep = "\t", header = TRUE, row.names = 1, check.names = FALSE)
-cnt <- read.table(gzfile(file.path(OUT, "GSE273763_countsmatrix.txt.gz")),
-                  sep = "\t", header = TRUE, row.names = 1, check.names = FALSE)
-norm <- clean_cols(norm); cnt <- clean_cols(cnt)
-stopifnot(ncol(norm) == 63, ncol(cnt) == 63)
-grp <- ifelse(grepl("^DKD", colnames(norm)) | grepl("_DKD$", colnames(norm)), "DKD", "Donor")
+# the raw-count matrix M (gene-symbol rows); two calibers derived from it
+M <- read.table(gzfile(file.path(OUT, "GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz")),
+                sep = "\t", header = TRUE, row.names = 1, check.names = FALSE)
+M <- clean_cols(M)
+stopifnot(ncol(M) == 63)
+grp <- ifelse(grepl("^DKD", colnames(M)) | grepl("_DKD$", colnames(M)), "DKD", "Donor")
 stopifnot(sum(grp == "DKD") == 50, sum(grp == "Donor") == 13)
-
-# counts -> log2CPM (sensitivity caliber), ENSG -> symbol (using the pre-mapped file)
-sym_map <- cnt
-# symbolized counts already available (from map_gse273763_symbols.R)
-cntsym <- read.csv(gzfile(file.path(OUT, "GSE273763_counts_symbol.csv.gz")), row.names = 1, check.names = FALSE)
-cntsym <- clean_cols(cntsym)
-cpm <- log2(t(t(cntsym) / colSums(cntsym)) * 1e6 + 1)
-norm <- as.matrix(norm); storage.mode(norm) <- "numeric"
+norm_mor <- function(m) {
+  g <- m[rowSums(m > 0) == ncol(m), , drop = FALSE]
+  ref <- exp(rowMeans(log(g)))
+  size <- apply(sweep(g, 1, ref, "/"), 2, median)
+  log2(sweep(m, 2, size, "/") + 1)
+}
+M <- as.matrix(M); storage.mode(M) <- "numeric"
+cpm <- log2(t(t(M) / colSums(M)) * 1e6 + 1)
+mor <- norm_mor(M)
 cpm <- as.matrix(cpm); storage.mode(cpm) <- "numeric"
+mor <- as.matrix(mor); storage.mode(mor) <- "numeric"
 
 # Bindea 18 signatures (as in 21_immune_replication.R)
 e <- new.env(); load("data/signature_collection.rda", envir = e)
@@ -44,7 +47,13 @@ stopifnot(length(sig18) == 18)
 
 run_ssgsea <- function(expr, tag) {
   rn <- toupper(rownames(expr)); rownames(expr) <- rn
+  n_in <- length(rn)
   expr <- expr[!duplicated(rn), ]
+  # GSVA version + constant-row filter accounting (supplementary-methods note)
+  writeLines(c(sprintf("GSVA version: %s", as.character(packageVersion("GSVA"))),
+               sprintf("rows in: %d; duplicate-symbol rows removed: %d; constant rows (sd = 0): %d",
+                       n_in, n_in - nrow(expr), sum(apply(expr, 1, sd) == 0))),
+             file.path(OUT, paste0("gse273763_ssgsea_filter_log_", tag, ".txt")))
   par <- ssgseaParam(exprData = expr, geneSets = sig18, normalize = TRUE)
   ss <- gsva(par, verbose = FALSE)
   ss <- as.data.frame(t(ss)); ss$group <- grp; ss$sample <- colnames(expr)
@@ -72,15 +81,15 @@ run_ssgsea <- function(expr, tag) {
     cat("\n== ", tag, g, " x cells (rho_all / rho_DN) ==\n"); print(cr)
   }
 }
-run_ssgsea(norm, "submitter")
-run_ssgsea(cpm, "log2cpm")
+run_ssgsea(cpm, "log2CPM")
+run_ssgsea(mor, "medianRatio")
 
 # Export the NNLS B-cell-proxy subset (marker genes + PDK genes, both calibers)
 # Note: step1b_immune_nnls_gate.py performs the equivalent computation in memory (422-marker reference results/aux/2_cross_deconv/
 #     ref_signature_marker_linear.csv); the combined marker list exported here is the one in 2x_myeloid_ref.
 markers <- read.csv("results/aux/2x_myeloid_ref/ref_marker_list_combined.csv", stringsAsFactors = FALSE)
 mk <- unique(markers$gene)
-for (mobj in list(list(nm = "submitter", m = norm), list(nm = "log2cpm", m = cpm))) {
+for (mobj in list(list(nm = "log2CPM", m = cpm), list(nm = "medianRatio", m = mor))) {
   hit <- intersect(union(mk, c("PDK2", "PDK4")), rownames(mobj$m))
   df <- as.data.frame(mobj$m[hit, ]); df$gene <- rownames(df)
   fwrite(df, file.path(OUT, paste0("gse273763_bulk_subset_", mobj$nm, ".csv")))

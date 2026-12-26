@@ -63,6 +63,20 @@ e10 <- readRDS("data/GSE104948_expr_symbol.rds")
 p10 <- read.csv("data/GSE104948_pheno.csv", stringsAsFactors = FALSE)
 k6 <- p10$group %in% c("DN", "Control")
 addrow("GSE104948", e10[, k6, drop = FALSE], as.integer(p10$group[k6] == "DN"), sum(p10$group[k6] == "DN"), sum(p10$group[k6] == "Control"))
+
+# GSE273763 (FFPE): log2(CPM+1) caliber of the raw-count matrix M, scoring
+# as 09_validation.R; single genes oriented by their observed medians in addrow
+M273 <- read.table(gzfile("data/GSE273763/GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz"),
+                   sep = "\t", header = TRUE, row.names = 1, check.names = FALSE)
+colnames(M273) <- gsub("\\s+", "", colnames(M273))
+M273 <- as.matrix(M273); storage.mode(M273) <- "numeric"
+stopifnot(ncol(M273) == 63)
+y273 <- as.integer(grepl("DKD", colnames(M273)))
+stopifnot(sum(y273 == 1) == 50, sum(y273 == 0) == 13)
+M273_cpm <- log2(t(t(M273) / colSums(M273)) * 1e6 + 1)
+e273 <- M273_cpm[c("PDK2", "PDK4"), , drop = FALSE]
+rownames(e273) <- c("PDK2", "PDK4")
+addrow("GSE273763", e273, y273, sum(y273), sum(1 - y273))
 m2 <- rbindlist(row_out)
 fwrite(m2, "results/aux/single_vs_signature.csv")
 file.copy("results/aux/single_vs_signature.csv",

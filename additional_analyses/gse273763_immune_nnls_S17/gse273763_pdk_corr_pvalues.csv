@@ -1,0 +1,17 @@
+caliber,cell,scope,rho,p
+log2CPM,Macrophages,all,-0.315,0.011961
+log2CPM,Macrophages,DN_only,-0.119,0.410291
+log2CPM,B_cells,all,-0.475,8.3e-05
+log2CPM,B_cells,DN_only,-0.14,0.331277
+log2CPM,T_cells,all,-0.591,0.0
+log2CPM,T_cells,DN_only,-0.267,0.060839
+log2CPM,Th2_cells,all,-0.612,0.0
+log2CPM,Th2_cells,DN_only,-0.267,0.060743
+medianRatio,Macrophages,all,-0.346,0.005509
+medianRatio,Macrophages,DN_only,-0.15,0.298896
+medianRatio,B_cells,all,-0.481,6.5e-05
+medianRatio,B_cells,DN_only,-0.137,0.34311
+medianRatio,T_cells,all,-0.557,2e-06
+medianRatio,T_cells,DN_only,-0.187,0.194096
+medianRatio,Th2_cells,all,-0.671,0.0
+medianRatio,Th2_cells,DN_only,-0.376,0.007102

@@ -1,0 +1,2 @@
+GSVA version: 2.6.10
+rows in: 43388; duplicate-symbol rows removed: 0; constant rows (sd = 0): 4089

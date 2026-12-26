@@ -1,0 +1,37 @@
+During startup - Warning message:
+Setting LC_CTYPE=C.UTF-8 failed 
+Warning message:
+Too few (< 10) observations per fold for type.measure='auc' in cv.lognet; changed to type.measure='deviance'. Alternatively, use smaller value for nfolds 
+canonical(deviance): (Intercept)=1.8598 ACSF2=0.0000 HIST1H4B=0.0000 ME1=0.0000 PDK2=-1.7699 PDK4=-2.4369 
+Training       dev  AUC=1.000000 sens=1.0000 spec=1.0000 一致=TRUE
+Training       auc  AUC=1.000000 sens=1.0000 spec=1.0000 一致=TRUE
+GSE30528       dev  AUC=0.905983 sens=0.7778 spec=1.0000 一致=TRUE
+GSE30528       auc  AUC=0.905983 sens=0.7778 spec=1.0000 一致=TRUE
+GSE30529       dev  AUC=0.650000 sens=0.6000 spec=1.0000 一致=TRUE
+GSE30529       auc  AUC=0.650000 sens=0.6000 spec=1.0000 一致=TRUE
+142025_all     dev  AUC=0.991770 sens=0.9630 spec=1.0000 一致=FALSE
+142025_all     auc  AUC=0.991770 sens=0.9630 spec=1.0000 一致=FALSE
+142025_early   dev  AUC=0.888889 sens=1.0000 spec=0.7778 一致=FALSE
+142025_early   auc  AUC=0.888889 sens=1.0000 spec=0.7778 一致=FALSE
+104948         dev  AUC=1.000000 sens=1.0000 spec=1.0000 一致=TRUE
+104948         auc  AUC=1.000000 sens=1.0000 spec=1.0000 一致=TRUE
+双系数全部一致: FALSE 
+Warning message:
+glm.fit: fitted probabilities numerically 0 or 1 occurred 
+                       metric      value
+1     recalibration_intercept 3.74608074
+2         recalibration_slope 3.55930466
+3                  Eavg_recal 0.03257935
+4                  Emax_recal 0.45219273
+5                   E90_recal 0.06002645
+6                 Brier_recal 0.03125309
+7       Spiegelhalter_z_recal 0.14282671
+8       Spiegelhalter_p_recal 0.88642704
+9             Eavg_frozenprob 0.08378466
+10            Emax_frozenprob 0.30939006
+11           Brier_frozenprob 0.06164486
+12 Spiegelhalter_p_frozenprob 0.48800236
+训练集冻结概率分位数1%/50%/99%: 0.00443 / 0.954 / 0.999 
+Error in glmnet(x, y, weights = weights, offset = offset, lambda = lambda,  : 
+  x should be a matrix with 2 or more columns
+Execution halted

@@ -70,8 +70,10 @@ p10 <- read.csv("data/GSE104948_pheno.csv", stringsAsFactors = FALSE)
 k5 <- p10$group %in% c("DN", "Control")
 ctx$GSE104948 <- list(y = as.integer(p10$group[k5] == "DN"), s = sc(e10[, k5, drop = FALSE]))
 
-# GSE273763 (FFPE RNA-seq): submitter-normalized matrix is the primary scheme;
-# counts-based log2CPM and DESeq2 median-of-ratios are sensitivities
+# GSE273763 (FFPE RNA-seq): M is a raw integer-count matrix; the primary
+# caliber is log2(CPM+1) with within-cohort z, and DESeq2 median-of-ratios on
+# the same matrix M is the normalization sensitivity. The separate quant
+# matrix C (GSE273763_countsmatrix) is not used.
 g273_dir <- "data/GSE273763"
 M <- read.table(gzfile(file.path(g273_dir, "GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz")),
                 sep = "\t", header = TRUE, row.names = 1, check.names = FALSE)
@@ -81,23 +83,6 @@ storage.mode(M) <- "numeric"
 stopifnot(ncol(M) == 63)
 y273 <- as.integer(grepl("DKD", colnames(M)))
 stopifnot(sum(y273 == 1) == 50, sum(y273 == 0) == 13)
-s273 <- BETA[["int"]] + BETA[["PDK2"]] * zrow(as.numeric(M["PDK2", ])) +
-        BETA[["PDK4"]] * zrow(as.numeric(M["PDK4", ]))
-ctx$GSE273763 <- list(y = y273, s = s273)
-
-cnt <- read.table(gzfile(file.path(g273_dir, "GSE273763_countsmatrix.txt.gz")),
-                  sep = "\t", header = TRUE, row.names = 1, check.names = FALSE)
-colnames(cnt) <- gsub("\\s+", "", colnames(cnt))
-sym <- unname(mapIds(org.Hs.eg.db, keys = rownames(cnt), column = "SYMBOL",
-                     keytype = "ENSEMBL"))
-keep <- !is.na(sym) & sym != ""
-cnt <- as.matrix(cnt[keep, ]); sym <- sym[keep]
-if (anyDuplicated(sym)) {
-  libsum <- rowSums(cnt)
-  kp <- tapply(seq_along(sym), sym, function(i) i[which.max(libsum[i])])
-  cnt <- cnt[as.integer(kp), ]; sym <- sym[as.integer(kp)]
-}
-rownames(cnt) <- sym
 norm_cpm <- function(m) log2(t(t(m) / colSums(m)) * 1e6 + 1)
 norm_mor <- function(m) {
   # DESeq2 estimateSizeFactors median-of-ratios: pseudo-reference per gene =
@@ -108,10 +93,11 @@ norm_mor <- function(m) {
   size <- apply(sweep(g, 1, ref, "/"), 2, median)
   log2(sweep(m, 2, size, "/") + 1)
 }
-s273_cpm <- BETA[["int"]] + BETA[["PDK2"]] * zrow(norm_cpm(cnt)["PDK2", ]) +
-            BETA[["PDK4"]] * zrow(norm_cpm(cnt)["PDK4", ])
-s273_mor <- BETA[["int"]] + BETA[["PDK2"]] * zrow(norm_mor(cnt)["PDK2", ]) +
-            BETA[["PDK4"]] * zrow(norm_mor(cnt)["PDK4", ])
+M_cpm <- norm_cpm(M)
+M_mor <- norm_mor(M)
+s273 <- BETA[["int"]] + BETA[["PDK2"]] * zrow(M_cpm["PDK2", ]) +
+        BETA[["PDK4"]] * zrow(M_cpm["PDK4", ])
+ctx$GSE273763 <- list(y = y273, s = s273)
 
 # ============================================================
 # 2. AUC + Youden table (Table 2 / Table S29 basis)
@@ -257,9 +243,8 @@ feat_auc <- function(Mx, tag) {
                                          AUC_oriented = round(max(a, 1 - a), 3))
   do.call(rbind, rows)
 }
-norm_sens <- rbind(feat_auc(M, "submitter"),
-                   feat_auc(norm_cpm(cnt), "log2cpm"),
-                   feat_auc(norm_mor(cnt), "medianRatio"))
+norm_sens <- rbind(feat_auc(M_cpm, "log2CPM"),
+                   feat_auc(M_mor, "medianRatio"))
 fwrite(norm_sens, "results/validation/gse273763_normalization_sensitivity.csv")
 print(norm_sens)
 
@@ -270,7 +255,13 @@ print(norm_sens)
 # z-scores (single-gene orientation as in section 5).
 b_pair <- coef(glm(y_tr ~ Ztr["PTGS2", ] + Ztr["NFE2L2", ], family = binomial))
 
-d294 <- read.table(gzfile("data/GSE294519/GSE294519_Normalization_data_allsamples.txt.gz"),
+d294_path <- "data/GSE294519/GSE294519_Normalization_data_allsamples.txt.gz"
+# the raw DSP matrix is not part of the shipped workspace; its archived
+# Table S15c output is unchanged (the two-gene score uses only the PDK2/PDK4
+# columns, whose frozen coefficients are identical), so the whole section is
+# skipped when the raw file is absent
+if (file.exists(d294_path)) {
+d294 <- read.table(gzfile(d294_path),
                    sep = "\t", header = TRUE, row.names = 1, check.names = FALSE)
 d294 <- as.matrix(d294)
 rn <- toupper(trimws(as.character(rownames(d294))))
@@ -312,11 +303,14 @@ file.copy("results/validation/gse294519_scoring.csv",
 i <- match("PDK2/PDK4_signature", s294$feature)
 cat("GSE294519 signature: as-trained AUC =", s294$AUC_as_trained[i],
     " p =", s294$p[i], "\n")
+} else {
+  cat("GSE294519 raw matrix not present; keeping the archived Table S15c output (numbers unchanged)\n")
+}
 
 # ============================================================
 # 7. Validation summary + missing-genes table (S1, file 2 of 2)
 # ============================================================
-# S1: hub-gene availability per cohort ("None" when all five are present)
+# S1: hub-gene availability per cohort ("None" when all hub genes are present)
 s5_rows <- list(
   list("GSE96804_train", length(y_tr), train_expr),
   list("GSE30528", length(ctx$GSE30528$y), readRDS("data/GSE30528_expr_symbol.rds")),

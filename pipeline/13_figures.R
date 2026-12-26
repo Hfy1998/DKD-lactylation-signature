@@ -55,7 +55,7 @@ box_at(21, 57, 34, 7.5, "GEO cohorts\nTrain: GSE96804 (DN 41/Control 20)\nExtern
 box_at(76, 57, 30, 7.5, "Lactylation-related genes\nGO + Reactome + literature\n(171 genes)", "#DCEEFB", ty = 0.06)
 box_at(21, 44, 34, 7, "Differential expression & modules\nDEGs: 2,645 (limma)\nWGCNA disease modules", "#DCEEFB")
 box_at(76, 44, 30, 7, "Candidate LRGs: 23\nLRG \u2229 (DEG \u222a modules)", "#FDF2D0")
-box_at(21, 29, 34, 8, "3 ML algorithms\nLASSO | SVM-RFE | XGBoost\nconsensus (\u22652) \u2192 5 hub genes", "#C8E6C9")
+box_at(21, 29, 34, 8, "3 ML algorithms\nLASSO | SVM-RFE | XGBoost\nconsensus (\u22652) \u2192 2 hub genes", "#C8E6C9")
 box_at(76, 29, 30, 8, "Two-gene signature\nPDK2 + PDK4\n(penalized logistic regression)", "#C8E6C9")
 box_at(17, 13.5, 33.6, 13.6, paste0(
   "Validation (frozen signature)\n",
@@ -343,6 +343,9 @@ roc_df <- do.call(rbind, lapply(present, function(g) {
   data.frame(fpr = 1 - r$specificities, tpr = r$sensitivities,
              gene = g, auc = as.numeric(auc(r)))
 }))
+# connect points along each gene's own increasing-FPR ordering (a raw
+# threshold-order zigzags); sort before drawing
+roc_df <- roc_df[order(roc_df$gene, roc_df$fpr, roc_df$tpr), ]
 best_pts <- do.call(rbind, lapply(present, function(g) {
   coords(rocs[[g]], "best", ret = c("specificity", "sensitivity"), best.method = "youden")
 }))
@@ -351,13 +354,12 @@ best_df <- data.frame(gene = present, fpr = 1 - best_pts$specificity,
 best_df$auc <- sapply(present, function(g) as.numeric(auc(rocs[[g]])))
 lab_ord <- best_df[order(-best_df$auc), ]
 rows_y <- c(0.30, 0.235, 0.17, 0.105, 0.04)[seq_len(nrow(lab_ord))]
-# x0 0.34: the label column starts left of the previous 0.365 so the longest
-# line ("HIST1H4B  AUC=0.658") clears the panel's right border at the
+# x0 0.34: keeps the longest AUC label clear of the panel's right border at
 # base_size-10 label sizes; the diagonal stays left of the top label (y 0.30).
 x0 <- 0.34
 lab_df <- data.frame(gene = lab_ord$gene, auc = lab_ord$auc,
                      lx = x0, ly = rows_y)
-mp5 <- ggplot(roc_df, aes(fpr, tpr, color = gene, linetype = gene)) +
+mp5 <- ggplot(roc_df, aes(fpr, tpr, color = gene, linetype = gene, group = gene)) +
   geom_line(linewidth = .6) +
   geom_abline(slope = 1, intercept = 0, linetype = 3, color = "grey50") +
   scale_color_manual(values = oi[present], guide = "none") +
@@ -412,7 +414,8 @@ roc_list[["GSE142025 (early)"]] <- roc(as.integer(p14$group[k4] == "Early_DN"),
 e10 <- readRDS("data/GSE104948_expr_symbol.rds")
 p10 <- read.csv("data/GSE104948_pheno.csv", stringsAsFactors = FALSE)
 roc_list[["GSE104948"]] <- roc(as.integer(p10$group == "DN"), scf(e10), quiet = TRUE)
-# GSE273763 (7th curve): submitter-normalized FFPE matrix, scoring as 09_validation.R
+# GSE273763 (7th curve): log2(CPM+1) caliber of the raw-count FFPE matrix,
+# scoring as 09_validation.R
 M <- read.table(gzfile("data/GSE273763/GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz"),
                 sep = "\t", header = TRUE, row.names = 1, check.names = FALSE)
 colnames(M) <- gsub("\\s+", "", colnames(M))
@@ -422,38 +425,38 @@ stopifnot(ncol(M) == 63)
 y273 <- as.integer(grepl("DKD", colnames(M)))
 stopifnot(sum(y273 == 1) == 50, sum(y273 == 0) == 13)
 BETA <- c(int = bhf[["(Intercept)"]], PDK2 = bhf[["PDK2"]], PDK4 = bhf[["PDK4"]])
-s273 <- BETA[["int"]] + BETA[["PDK2"]] * zrow(as.numeric(M["PDK2", ])) +
-        BETA[["PDK4"]] * zrow(as.numeric(M["PDK4", ]))
+M_cpm <- log2(t(t(M) / colSums(M)) * 1e6 + 1)
+s273 <- BETA[["int"]] + BETA[["PDK2"]] * zrow(M_cpm["PDK2", ]) +
+        BETA[["PDK4"]] * zrow(M_cpm["PDK4", ])
 roc_list[["GSE273763"]] <- roc(y273, s273, quiet = TRUE)
-stopifnot(abs(round(as.numeric(auc(roc_list[["GSE273763"]])), 3) - 0.805) < 0.001)
-# GSE30528 as-trained curve (training direction, AUC 0.094), shown dotted
-# right after the oriented one. pROC's default "<auto>" direction flips this
-# cohort (auto AUC 0.906, the direction-invariant value reported in Table 2
-# with the reversal footnote); direction = "<" keeps the training direction
-# (both genes down in DN in training), matching Table S18a's as-trained column.
+stopifnot(abs(round(as.numeric(auc(roc_list[["GSE273763"]])), 3) - 0.669) < 0.001)
+# GSE30528 pair: the as-trained score (training direction, AUC 0.094) is the
+# main curve (Table 2 reports as-trained main cells); the auto-oriented
+# direction-invariant value (0.906) is kept as the paired dashed curve.
+# pROC's default "<auto>" flips this cohort (0.906); direction = "<" keeps
+# the training direction (both genes down in DN in training).
 i528 <- match("GSE30528 (glomeruli)", names(roc_list))
 e528 <- readRDS("data/GSE30528_expr_symbol.rds")
 p528 <- read.csv("data/GSE30528_pheno.csv", stringsAsFactors = FALSE)
 k528 <- p528$group %in% c("DKD", "Control")
-roc_list <- c(roc_list[seq_len(i528)],
-              list(`GSE30528 (training-direction)` =
+roc_list <- c(roc_list[seq_len(i528 - 1)],
+              list(`GSE30528 (as-trained)` =
                 roc(as.integer(p528$group[k528] == "DKD"),
                     scf(e528[, k528, drop = FALSE]),
                     quiet = TRUE, direction = "<")),
+              list(`GSE30528 (direction-invariant)` = roc_list[[i528]]),
               roc_list[-seq_len(i528)])
-stopifnot(abs(round(as.numeric(auc(roc_list[["GSE30528 (training-direction)"]])), 3) - 0.094) < 0.0015)
-stopifnot(abs(round(as.numeric(auc(roc_list[["GSE30528 (glomeruli)"]])), 3) - 0.906) < 0.0015)
-oi8 <- c("#000000", "#E69F00", "#56B4E9", "#0072B2", "#D55E00", "#AD8A00", "#CC79A7", "#999999")
-lt8 <- c("solid", "solid", "solid", "longdash", "longdash", "dashed", "dashed", "dotdash")
+stopifnot(abs(round(as.numeric(auc(roc_list[["GSE30528 (as-trained)"]])), 3) - 0.094) < 0.0015)
+stopifnot(abs(round(as.numeric(auc(roc_list[["GSE30528 (direction-invariant)"]])), 3) - 0.906) < 0.0015)
+oi8 <- c("#000000", "#E69F00", "#E69F00", "#56B4E9", "#0072B2", "#D55E00", "#AD8A00", "#CC79A7")
+lt8 <- c("solid", "solid", "dashed", "solid", "longdash", "longdash", "dashed", "dotdash")
 nm <- names(roc_list)
 names(roc_list) <- sprintf("%s (AUC %.3f)", nm, sapply(roc_list, function(r) as.numeric(auc(r))))
-# the reversal marker stays ASCII: this R's native encoding cannot map
-# U+2021 (enc2native fails), so the reversal is signalled by the paired
-# dotted training-direction curve and the ASCII caption, not a dagger glyph
+# the pairing marker stays ASCII: this R's native encoding cannot map
+# U+2021 (enc2native fails), so the GSE30528 pairing is signalled by the
+# same-colour solid/dashed pair and the ASCII caption, not a dagger glyph
 cols <- setNames(rep(oi8, length.out = length(roc_list)), names(roc_list))
 lts <- setNames(rep(lt8, length.out = length(roc_list)), names(roc_list))
-cols["GSE30528 (training-direction) (AUC 0.094)"] <- cols["GSE30528 (glomeruli) (AUC 0.906)"]
-lts["GSE30528 (training-direction) (AUC 0.094)"] <- "dotted"
 p7 <- ggroc(roc_list, aes = c("colour", "linetype"), linewidth = .65) +
   geom_abline(slope = 1, intercept = 1, linetype = 3) +
   scale_color_manual(values = cols) + scale_linetype_manual(values = lts) +
@@ -462,12 +465,12 @@ p7 <- ggroc(roc_list, aes = c("colour", "linetype"), linewidth = .65) +
   # the caption's dotted training-direction curve was false. The two guides
   # get identical layouts and NULL titles so they MERGE into one legend
   # (unmerged, the side-by-side legends are wider than the canvas and clip);
-  # the merged keys distinguish the same-colour GSE30528 pair (solid vs dotted)
+  # the merged keys distinguish the same-colour GSE30528 pair (solid vs dashed)
   guides(color = guide_legend(nrow = 3, byrow = TRUE),
          linetype = guide_legend(nrow = 3, byrow = TRUE)) +
   theme_bw(base_size = 10) + coord_equal() +
   labs(color = NULL, linetype = NULL,
-     caption = "GSE30528 (glomeruli): direction reversed; dotted curve = training-direction score (AUC 0.094; Table 2 footnote)") +
+     caption = "GSE30528: solid = as-trained (AUC 0.094); dashed = direction-invariant (0.906; Table 2 note)") +
   theme(legend.position = "bottom", legend.text = element_text(size = 7),
         plot.title = element_text(size = 10), plot.caption = element_text(size = 7, hjust = 0))
 grDevices::png(file.path(fig_dir, "Fig7A_validation_roc.png"),

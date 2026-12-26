@@ -1,27 +1,41 @@
 # step1c_s17_corr_full.py ----
-# Full PDK x 18-cell-type correlation table for Supplementary Table S17 (both normalizations x all-sample/DN-only, with p values)
-import gzip, os
-import numpy as np, pandas as pd
+# Full PDK x 18-cell-type correlation table for Supplementary Table S17
+# (both matrix-M calibers x all-sample/DN-only, with asymptotic p values).
+# Reads under results/aux/4_new_cohort/ like the R step (step1).
+import os
+
+import numpy as np
+import pandas as pd
 from scipy.stats import spearmanr
 
-BASE = os.path.dirname(os.path.abspath(__file__))
-CELLS = ["B_cells","T_cells","T_helper_cells","Tcm","Tem","Th1_cells","Th2_cells","TFH",
-         "CD8_T_cells","Cytotoxic_cells","NK_cells","NK_CD56dim_cells","DC","iDC","Eosinophils",
-         "Macrophages","Mast_cells","Neutrophils"]
+OUT = os.path.join("results", "aux", "4_new_cohort")
+CELLS = ["B_cells", "T_cells", "T_helper_cells", "Tcm", "Tem", "Th1_cells", "Th2_cells", "TFH",
+         "CD8_T_cells", "Cytotoxic_cells", "NK_cells", "NK_CD56dim_cells", "DC", "iDC", "Eosinophils",
+         "Macrophages", "Mast_cells", "Neutrophils"]
+
+with open(os.path.join(OUT, "GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz"), "rb") as fh:
+    import gzip
+    with gzip.open(fh, "rt", encoding="utf-8", errors="replace") as f:
+        Mraw = pd.read_csv(f, sep="\t", index_col=0)
+Mraw.columns = Mraw.columns.str.replace(r"\s+", "", regex=True)
+Mraw.index = Mraw.index.astype(str).str.upper()
+Mraw = Mraw.loc[~Mraw.index.duplicated(keep="first")]
+
+
+def norm_mor(df):
+    g = df[df.gt(0).all(axis=1)]
+    ref0 = np.exp(np.log(g).mean(axis=1))
+    size = g.div(ref0, axis=0).median(axis=0)
+    return np.log2(df.div(size, axis=1) + 1)
+
+
+CAL = {"log2CPM": np.log2(Mraw.div(Mraw.sum(axis=0), axis=1) * 1e6 + 1),
+       "medianRatio": norm_mor(Mraw)}
 
 rows = []
-for tag in ("submitter", "log2cpm"):
-    ss = pd.read_csv(os.path.join(BASE, f"gse273763_ssgsea_{tag}.csv")).set_index("sample")
-    if tag == "submitter":
-        with gzip.open(os.path.join(BASE, "GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz"), "rt", encoding="utf-8", errors="replace") as f:
-            M = pd.read_csv(f, sep="\t", index_col=0)
-    else:
-        with gzip.open(os.path.join("results", "aux", "4_new_cohort", "GSE273763_counts_symbol.csv.gz"), "rt", encoding="utf-8", errors="replace") as f:
-            C = pd.read_csv(f, index_col=0)
-        M = np.log2(C.div(C.sum(axis=0), axis=1) * 1e6 + 1)
-    M.columns = M.columns.str.replace(r"\s+", "", regex=True)
-    M.index = M.index.astype(str).str.upper()
-    M = M.loc[~M.index.duplicated(keep="first")]
+for tag in ("log2CPM", "medianRatio"):
+    ss = pd.read_csv(os.path.join(OUT, f"gse273763_ssgsea_{tag}.csv")).set_index("sample")
+    M = CAL[tag]
     ss = ss.loc[M.columns]
     is_dn = (ss["group"] == "DKD").values
     for gene in ("PDK2", "PDK4"):
@@ -33,7 +47,7 @@ for tag in ("submitter", "log2cpm"):
                 rows.append(dict(caliber=tag, gene=gene, cell=cell, scope=scope,
                                  rho=round(r, 3), p=round(p, 6)))
 out = pd.DataFrame(rows)
-out.to_csv(os.path.join(BASE, "gse273763_pdk_corr_full.csv"), index=False)
-print(f"rows: {len(out)} -> gse273763_pdk_corr_full.csv")
+out.to_csv(os.path.join(OUT, "gse273763_pdk_corr_full.csv"), index=False)
+print(f"rows: {len(out)} -> {os.path.join(OUT, 'gse273763_pdk_corr_full.csv')}")
 print(out[(out.cell.isin(['Macrophages', 'B_cells'])) & (out.gene == 'PDK2')].to_string(index=False))
 print("S17_CORR_FULL_DONE")

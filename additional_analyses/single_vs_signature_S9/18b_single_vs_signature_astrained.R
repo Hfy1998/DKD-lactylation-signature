@@ -74,14 +74,15 @@ p10 <- read.csv("data/GSE104948_pheno.csv", stringsAsFactors = FALSE)
 k6 <- p10$group %in% c("DN", "Control")
 i <- i + 1; rows[[i]] <- addrow("GSE104948", e10[, k6, drop = FALSE], as.integer(p10$group[k6] == "DN"), sum(p10$group[k6] == "DN"), sum(p10$group[k6] == "Control"))
 
-# GSE273763 (submitter-normalized FFPE), as in 13_figures.R
+# GSE273763 (FFPE): log2(CPM+1) caliber of the raw-count matrix M, as in 13_figures.R
 M <- read.table(gzfile("data/GSE273763/GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz"),
                 sep = "\t", header = TRUE, row.names = 1, check.names = FALSE)
 colnames(M) <- gsub("\\s+", "", colnames(M))
 M <- as.matrix(M); storage.mode(M) <- "numeric"
 stopifnot(ncol(M) == 63)
 y273 <- as.integer(grepl("DKD", colnames(M)))
-e273 <- M[c("PDK2", "PDK4"), , drop = FALSE]
+M_cpm <- log2(t(t(M) / colSums(M)) * 1e6 + 1)
+e273 <- M_cpm[c("PDK2", "PDK4"), , drop = FALSE]
 rownames(e273) <- c("PDK2", "PDK4")
 i <- i + 1; rows[[i]] <- addrow("GSE273763", e273, y273, 50, 13)
 
@@ -91,6 +92,6 @@ print(m2)
 # grounding: as-trained values must match ESM_25 (Table S18)
 stopifnot(abs(m2$AUC_signature[m2$cohort == "GSE30528"] - 0.094) < 0.0015)
 stopifnot(abs(m2$AUC_PDK2_as_trained[m2$cohort == "GSE30528"] - 0.188) < 0.0015)
-stopifnot(abs(m2$AUC_PDK4_as_trained[m2$cohort == "GSE273763"] - 0.362) < 0.0015)
-stopifnot(abs(m2$AUC_signature[m2$cohort == "GSE273763"] - 0.805) < 0.0015)
+stopifnot(abs(m2$AUC_PDK4_as_trained[m2$cohort == "GSE273763"] - 0.295) < 0.0015)
+stopifnot(abs(m2$AUC_signature[m2$cohort == "GSE273763"] - 0.669) < 0.0015)
 cat("\nS9_ASTRAINED_DONE\n")

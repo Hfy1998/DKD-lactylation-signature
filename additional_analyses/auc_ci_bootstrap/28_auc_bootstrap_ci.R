@@ -20,8 +20,8 @@ sig_of <- function(e) {
 }
 
 B <- 4000
-ci_row <- function(label, y, s, note) {
-  y <- as.integer(y); r <- roc(y, s, quiet = TRUE)
+ci_row <- function(label, y, s, note, direction = "auto") {
+  y <- as.integer(y); r <- roc(y, s, quiet = TRUE, direction = direction)
   set.seed(42)
   cb <- tryCatch(ci.auc(r, method = "bootstrap", boot.n = B, progress = "none"),
                  error = function(e) rep(NA_real_, 3))
@@ -47,7 +47,10 @@ for (acc in c("GSE30528", "GSE30529")) {
   keep <- p$group %in% c("DKD", "Control")
   yy <- as.integer(p$group[keep] == "DKD")
   lab <- ifelse(acc == "GSE30528", "GSE30528_glomeruli", "GSE30529_tubules")
-  add(ci_row(lab, yy, sig_of(e[, keep, drop = FALSE]), "Table 2"))
+  # Table 2 main cells are as-trained; GSE30528's as-trained ROC is pinned to
+  # the training direction (auto would flip it to the direction-invariant 0.906)
+  add(ci_row(lab, yy, sig_of(e[, keep, drop = FALSE]), "Table 2",
+             direction = ifelse(acc == "GSE30528", "<", "auto")))
 }
 e14 <- readRDS("data/GSE142025_expr.rds")
 ml <- readLines("data/GSE142025_meta.txt", warn = FALSE)
@@ -112,7 +115,7 @@ yy <- as.integer(g24[ii] == "DN")
 add(ci_row("DN_vs_HT_GPL24120_subsetz", yy, sig_of(e24[, ii, drop = FALSE]),
            "Table S10 ESM_13 row; z within comparison subset"))
 
-# ---- GSE273763 (submitter-normalized FFPE) ----
+# ---- GSE273763 (log2CPM caliber of the raw-count FFPE matrix) ----
 M <- read.table(gzfile("data/GSE273763/GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz"),
                 sep = "\t", header = TRUE, row.names = 1, check.names = FALSE)
 colnames(M) <- gsub("\\s+", "", colnames(M))
@@ -120,8 +123,9 @@ M <- as.matrix(M); storage.mode(M) <- "numeric"
 stopifnot(ncol(M) == 63)
 y273 <- as.integer(grepl("DKD", colnames(M)))
 zrow <- function(v) (v - mean(v)) / sd(v)
-s273 <- bhf[["(Intercept)"]] + bhf[["PDK2"]] * zrow(as.numeric(M["PDK2", ])) +
-        bhf[["PDK4"]] * zrow(as.numeric(M["PDK4", ]))
+M_cpm <- log2(t(t(M) / colSums(M)) * 1e6 + 1)
+s273 <- bhf[["(Intercept)"]] + bhf[["PDK2"]] * zrow(M_cpm["PDK2", ]) +
+        bhf[["PDK4"]] * zrow(M_cpm["PDK4", ])
 add(ci_row("GSE273763_FFPE", y273, s273, "Table 2"))
 
 res <- rbindlist(out)
@@ -133,9 +137,9 @@ chk <- function(lab, v) {
   a <- res$AUC[res$context == lab]
   stopifnot(length(a) == 1, abs(a - v) < 0.0015)
 }
-chk("GSE30528_glomeruli", 0.906); chk("GSE30529_tubules", 0.65)
+chk("GSE30528_glomeruli", 0.094); chk("GSE30529_tubules", 0.65)
 chk("GSE142025_allDN", 0.992); chk("GSE142025_early", 0.889); chk("GSE142025_advanced", 1)
-chk("GSE104948_pooled", 1); chk("GSE273763_FFPE", 0.805)
+chk("GSE104948_pooled", 1); chk("GSE273763_FFPE", 0.669)
 chk("DN_vs_HT_GPL24120_subsetz", 0.68)
 chk("DN_vs_TN_GPL24120", 0.6)
 cat("\nBOOTCI_DONE\n")

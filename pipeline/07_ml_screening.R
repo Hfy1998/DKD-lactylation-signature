@@ -29,20 +29,20 @@ cf <- as.matrix(coef(cvfit, s = "lambda.1se"))
 lasso_genes <- setdiff(rownames(cf)[cf[, 1] != 0], "(Intercept)")
 cat("LASSO selected (", length(lasso_genes), "):", paste(lasso_genes, collapse = ", "), "\n")
 
-# ---------- SVM-RFE (linear kernel, 10-fold CV accuracy over k=2..12) ----------
+# ---------- SVM-RFE (linear kernel, 10-fold CV accuracy over k=1..23) ----------
 svm_rfe_rank <- function(Xm, yy) {
   feats <- colnames(Xm); ranked <- character(0)
   while (length(feats) > 1) {
     m <- svm(Xm[, feats, drop = FALSE], yy, kernel = "linear", scale = FALSE)
     w <- (t(m$coefs) %*% m$SV)^2
     wr <- as.vector(w); names(wr) <- feats
-    rem <- names(which.min(wr)); ranked <- c(rem, ranked); feats <- setdiff(feats, rem)
+    rem <- names(which.min(wr)); ranked <- c(ranked, rem); feats <- setdiff(feats, rem)
   }
   c(ranked, feats)  # least important first
 }
 yf <- factor(y, levels = c(0, 1), labels = c("Ctrl", "DN"))
 rk <- svm_rfe_rank(X, yf)
-sizes <- 2:min(12, ncol(X))
+sizes <- 1:min(23, ncol(X))
 folds <- sample(rep(1:10, length.out = nrow(X)))
 acc <- vapply(sizes, function(k) {
   a <- vapply(1:10, function(f) {
@@ -78,13 +78,9 @@ xgb_genes <- head(imp$Feature, 10)
 cat("XGBoost top:", paste(xgb_genes, collapse = ", "), "\n")
 
 # ---------- Consensus -> hub genes ----------
-hub <- Reduce(intersect, list(lasso_genes, svm_genes, xgb_genes))
-decision <- "three-algorithm intersection"
-if (length(hub) < 2) {
-  cnt <- table(c(lasso_genes, svm_genes, xgb_genes))
-  hub <- names(cnt)[cnt >= 2]
-  decision <- "selected by at least two algorithms"
-}
+cnt <- table(c(lasso_genes, svm_genes, xgb_genes))
+hub <- names(cnt)[cnt >= 2]
+decision <- "selected by at least two algorithms"
 cat("decision rule:", decision, "\nhub genes (", length(hub), "):",
     paste(hub, collapse = ", "), "\n")
 writeLines(hub, "results/hub_genes.txt")

@@ -34,7 +34,7 @@ Step 8 freezes the canonical deviance-criterion fit (`cv.glmnet`, default `type.
 | 4 | `04_candidates.R` | Candidate LRG pool (n = 23) |
 | 5 | `05_enrichment.R` | GO / Reactome / GSEA enrichment + per-module GO (S19) |
 | 6 | `06_immune_ssgsea.R` | ssGSEA immune infiltration (training cohort) |
-| 7 | `07_ml_screening.R` | LASSO + SVM-RFE + XGBoost consensus → 5 hub genes |
+| 7 | `07_ml_screening.R` | LASSO + SVM-RFE + XGBoost consensus → 2 hub genes (PDK2, PDK4) |
 | 8 | `08_model_freeze.R` | Penalized model freeze + 200-sample bootstrap |
 | 9 | `09_validation.R` | Six-dataset (five-series) AUC / sens / spec / calibration / DCA |
 | 10 | `10_snrna_localization.R` | Single-nucleus RNA-seq cell-type localization |
@@ -64,7 +64,7 @@ Step 8 freezes the canonical deviance-criterion fit (`cv.glmnet`, default `type.
 - `frozen/` — shipped archive of the frozen model objects (final_model_coefficients.csv, verify_report.txt, selection curves, sessionInfo.txt); regenerated at `results/frozen/` by step 8
 - `results/frozen/final_model_coefficients.csv` — frozen model (intercept, PDK2, PDK4)
 - `results/frozen/verify_report.txt` — AUC / sensitivity / specificity reproduction summary
-- `results/hub_genes.txt` — 5 hub genes
+- `results/hub_genes.txt` — 2 hub genes (PDK2, PDK4)
 - `results/supplement/` — named supplementary-table copies: `TableS5_training_cutoff_transfer.csv` (Table S5), `TableS16_gse273763_calibration_dual.csv` (Table S16), and the full proteome tables `TableS22_FFPE_proteome_full.csv` / `TableS24_glomerular_proteome_full.csv` (produced in code_repo_B/B1, not by this pipeline; Tables S22 / S24 carry the panel rows; these supplementary-table copies are in the GitHub mirror under pipeline/results/supplement/, not in this zip)
 - `figures/*.tif` — 9 publication-ready figure canvases (in-panel titles erased by the step-15 panel-title removal step)
 
