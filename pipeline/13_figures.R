@@ -57,7 +57,7 @@ box_at(21, 44, 34, 7, "Differential expression & modules\nDEGs: 2,645 (limma)\nW
 box_at(76, 44, 30, 7, "Candidate LRGs: 23\nLRG \u2229 (DEG \u222a modules)", "#FDF2D0")
 box_at(21, 29, 34, 8, "3 ML algorithms\nLASSO | SVM-RFE | XGBoost\nconsensus (\u22652) \u2192 5 hub genes", "#C8E6C9")
 box_at(76, 29, 30, 8, "Two-gene signature\nPDK2 + PDK4\n(penalized logistic regression)", "#C8E6C9")
-box_at(17, 13.5, 33.6, 13.0, paste0(
+box_at(17, 13.5, 33.6, 13.6, paste0(
   "Validation (frozen signature)\n",
   "GSE30528 | GSE30529 (compartment)\n",
   "GSE142025 (incl. early DN)\n",
@@ -65,7 +65,7 @@ box_at(17, 13.5, 33.6, 13.0, paste0(
   "ROC: all cohorts\n",
   "Calibration: both; DCA: GSE142025"), "#FCE4EC", cex = 0.80, ty = -0.14)
 box_at(50.5, 14, 27, 6, "snRNA-seq localization\n(GSE131882; 29,048 nuclei)", "#FCE4EC")
-box_at(84, 14, 28.4, 8.6, "Immune infiltration\nssGSEA (18 cell types)\nGSE142025; GSE273763 (FFPE):\nSupplementary Table S17", "#FCE4EC", cex = 0.85)
+box_at(84, 14, 28.4, 9.2, "Immune infiltration\nssGSEA (18 cell types)\nGSE142025; GSE273763 (FFPE):\nSupplementary Table S17", "#FCE4EC", cex = 0.85)
 box_at(48.5, 1.5, 55, 6, "Candidate lactate\u2013lactylation-axis readout for DKD", "#D1C4E9", 0.9)
 
 arr(21, 53.2, 21, 47.6);        text(22.3, 50.4, "training", cex = 0.75, adj = c(0, -0.2))

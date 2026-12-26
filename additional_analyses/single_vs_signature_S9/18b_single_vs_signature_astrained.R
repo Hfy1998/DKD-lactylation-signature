@@ -27,13 +27,13 @@ addrow <- function(label, e, yy, n_case, n_ctrl) {
   # coefficients (down in DN), so the as-trained single-gene vector is -expr
   # (z-standardization is monotonic and does not change ranks)
   p4 <- -one(e, "PDK4"); p2 <- -one(e, "PDK2")
-  # as-trained orientation: force each roc() to the vector's own empirical
-  # direction; pROC's default auto-orient flips every below-0.5 vector, which
-  # reproduced the cohort-oriented convention of Table S9 in the _ast columns
-  dr <- function(s2) if (mean(s2[yy == 1]) >= mean(s2[yy == 0])) ">" else "<"
-  r_s <- roc(yy, s, quiet = TRUE, direction = dr(s))
-  r4 <- roc(yy, p4, quiet = TRUE, direction = dr(p4))
-  r2 <- roc(yy, p2, quiet = TRUE, direction = dr(p2))
+  # as-trained orientation: all three vectors (s, p4, p2) are built so that
+  # higher = case-like under the training direction, so one fixed
+  # direction = "<" makes every roc() object carry its raw (unoriented)
+  # AUC, matching the AUC columns below
+  r_s <- roc(yy, s, quiet = TRUE, direction = "<")
+  r4 <- roc(yy, p4, quiet = TRUE, direction = "<")
+  r2 <- roc(yy, p2, quiet = TRUE, direction = "<")
   dl4 <- tryCatch(roc.test(r_s, r4, method = "delong")$p.value, error = function(e) NA)
   dl2 <- tryCatch(roc.test(r_s, r2, method = "delong")$p.value, error = function(e) NA)
   data.frame(cohort = label, n_case = n_case, n_ctrl = n_ctrl,

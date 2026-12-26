@@ -2,13 +2,14 @@
 # Companion to 19_ld_sensitivity.R (Table S10):
 # adds as-trained, observed-oriented, and observed-direction AUCs for PDK4 and
 # PDK2 in the GSE104948 living-donor / hypertensive / nephrectomy comparisons,
-# all platforms, plus a direction_reversed flag (observed != training direction;
-# training direction is DOWN in DN for both genes).
+# all platforms, plus a PDK4_direction_reversed flag (PDK4 observed direction
+# != training; training direction is DOWN in DN for both genes).
 # Direction columns: AUC_PDK4_as_trained / AUC_PDK2_as_trained use the fixed
 # training direction; AUC_PDK4_oriented / AUC_PDK2_oriented use the observed
 # direction (pROC's default direction="auto" returns the oriented value, so the
 # two are reported side by side); PDK4_dir_observed / PDK2_dir_observed record
-# the observed direction, and direction_reversed flags observed != training.
+# the observed direction, and PDK4_direction_reversed flags the PDK4 observed
+# direction != training.
 # Run inside the project root (prerequisites: data/GSE104948-*_expr_symbol.rds,
 # results/hub_genes.txt, results/frozen/final_model_coefficients.csv).
 # Outputs: results/aux/gse104948_direction.csv; when
@@ -63,7 +64,7 @@ add_dir <- function(label, e, case_idx, ctrl_idx, note) {
     PDK2_dir_observed   = dir2,
     PDK2_median_case = round(median(es["PDK2", y == 1]), 3),
     PDK2_median_ctrl = round(median(es["PDK2", y == 0]), 3),
-    direction_reversed = ifelse(rev4, "True", "False"),
+    PDK4_direction_reversed = ifelse(rev4, "True", "False"),
     note = note, stringsAsFactors = FALSE)
 }
 
@@ -82,7 +83,7 @@ fwrite(out, "results/aux/gse104948_direction.csv")
 print(out)
 
 # ---- update the Table S10 copy (ESM_13.csv) when present: split the
-# per-gene AUC columns and add direction_reversed; matched by comparison;
+# per-gene AUC columns and add PDK4_direction_reversed; matched by comparison;
 # pooled row keeps blank single-gene cells. NOTE: inputs/outputs are under results/aux/ (ESM_13_in.csv -> ESM_13_updated.csv). ----
 esm13_in <- "results/aux/ESM_13_in.csv"
 esm13_out <- "results/aux/ESM_13_updated.csv"
@@ -103,20 +104,20 @@ if (file.exists(esm13_in)) {
   e13$PDK2_dir_observed <- ifelse(is.na(m), NA, out$PDK2_dir_observed[m])
   e13$PDK2_median_case <- ifelse(is.na(m), NA, out$PDK2_median_case[m])
   e13$PDK2_median_ctrl <- ifelse(is.na(m), NA, out$PDK2_median_ctrl[m])
-  e13$direction_reversed <- ifelse(is.na(m), "", out$direction_reversed[m])
+  e13$PDK4_direction_reversed <- ifelse(is.na(m), "", out$PDK4_direction_reversed[m])
   # column order: as_trained, oriented, dir_observed, medians per gene; flag after PDK2 medians
   want <- c("comparison", "n_case", "n_ctrl", "AUC_signature", "CI_lower", "CI_upper", "AUC_PDK4",
             "AUC_PDK4_as_trained", "AUC_PDK4_oriented", "PDK4_dir_observed",
             "PDK4_median_case", "PDK4_median_ctrl",
             "AUC_PDK2_as_trained", "AUC_PDK2_oriented", "PDK2_dir_observed",
-            "PDK2_median_case", "PDK2_median_ctrl", "direction_reversed",
+            "PDK2_median_case", "PDK2_median_ctrl", "PDK4_direction_reversed",
             "youden_sens", "youden_spec", "note")
   stopifnot(setequal(names(e13), want))
   e13 <- e13[, want]
   write.csv(e13, esm13_out, row.names = FALSE, na = "", quote = TRUE)
   cat("ESM_13 updated:", esm13_out, "\n")
-  print(e13[, c("comparison", "AUC_PDK4_as_trained", "AUC_PDK4_oriented", "PDK4_dir_observed",
-                "AUC_PDK2_as_trained", "AUC_PDK2_oriented", "PDK2_dir_observed", "direction_reversed")])
+    print(e13[, c("comparison", "AUC_PDK4_as_trained", "AUC_PDK4_oriented", "PDK4_dir_observed",
+                  "AUC_PDK2_as_trained", "AUC_PDK2_oriented", "PDK2_dir_observed", "PDK4_direction_reversed")])
 } else {
   cat("ESM_13 input not found at", esm13_in, "- skipped Table S10 update\n")
 }
