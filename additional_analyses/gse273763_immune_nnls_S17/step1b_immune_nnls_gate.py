@@ -19,7 +19,7 @@ for tag in ("submitter", "log2cpm"):
         with gzip.open(os.path.join(BASE, "GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz"), "rt", encoding="utf-8", errors="replace") as f:
             M = pd.read_csv(f, sep="\t", index_col=0)
     else:
-        with gzip.open(os.path.join(BASE, "GSE273763_counts_symbol.csv.gz"), "rt", encoding="utf-8", errors="replace") as f:
+        with gzip.open(os.path.join("results", "aux", "4_new_cohort", "GSE273763_counts_symbol.csv.gz"), "rt", encoding="utf-8", errors="replace") as f:
             C = pd.read_csv(f, index_col=0)
         C.index = C.index.astype(str).str.upper()
         M = np.log2(C.div(C.sum(axis=0), axis=1) * 1e6 + 1)

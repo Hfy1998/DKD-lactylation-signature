@@ -26,7 +26,7 @@ gsets <- lapply(gsets, function(g) unique(toupper(intersect(g, rownames(expr))))
 gsets <- gsets[vapply(gsets, length, integer(1)) >= 5]
 cat("cell types:", length(gsets), "\n")
 
-# ssGSEA (works with both the old and the new GSVA API)
+# ssGSEA (compatible with GSVA API versions)
 ss <- tryCatch({
   gsva(as.matrix(expr), gsets, method = "ssgsea",
        kcdf = "Gaussian", verbose = FALSE, ssgsea.norm = TRUE)

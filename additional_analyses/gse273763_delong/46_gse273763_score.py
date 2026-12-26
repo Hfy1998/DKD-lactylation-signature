@@ -7,10 +7,10 @@ import os
 import numpy as np, pandas as pd
 from scipy.stats import mannwhitneyu, spearmanr
 
-BASE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join("results", "aux", "4_new_cohort")
 BETA = {"intercept": 1.85980920226601, "PDK2": -1.76986785255571, "PDK4": -2.43689946449653}
 
-with gzip.open(BASE + r"\GSE273763_counts_symbol.csv.gz", "rt", encoding="utf-8", errors="replace") as f:
+with gzip.open(os.path.join(OUT, "GSE273763_counts_symbol.csv.gz"), "rt", encoding="utf-8", errors="replace") as f:
     df = pd.read_csv(f, sep=",", index_col=0)
 df.index = df.index.astype(str).str.upper().str.strip()
 cols = [str(c) for c in df.columns]
@@ -69,6 +69,6 @@ for tag, M in [("log2CPM", norm_cpm(num)), ("medianRatio", norm_mor(num))]:
             all_rows.append(dict(norm=tag, feature=f"signature x {label}", AUC_as_trained=round(r, 3),
                                  AUC_oriented=np.nan, p=("%.3g" % pv)))
 out = pd.DataFrame(all_rows)
-out.to_csv(BASE + r"\GSE273763_counts_scoring.csv", index=False)
+out.to_csv(os.path.join(OUT, "GSE273763_counts_scoring.csv"), index=False)
 print(out.to_string(index=False))
 print("\nCOUNTS_REEVAL_DONE")

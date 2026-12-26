@@ -43,8 +43,8 @@ FIGS = {
         x={"a": 35, "b": 1815}),
     "Fig4_candidates.tif": dict(
         xh=70,
-        zones={"b": (0, 250, 1820, 2050)},  # 'a' native tag removed at assembly
-        rows={}, singles={"a": (38, 38), "b": (38, 1912)},
+        zones={"b": (0, 250, 1705, 1935)},  # 'a' native tag removed at assembly
+        rows={}, singles={"a": (38, 38), "b": (38, 1797)},
         x={"a": 38, "b": 38}),
     "Fig5_enrichment.tif": dict(
         xh=64,

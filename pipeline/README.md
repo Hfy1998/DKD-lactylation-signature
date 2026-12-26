@@ -59,7 +59,7 @@ Random seed = 42 throughout. Each step checks for its output before running; del
 
 - `frozen/` — shipped archive of the frozen model objects (final_model_coefficients.csv, verify_report.txt, selection curves, sessionInfo.txt); regenerated at `results/frozen/` by step 8
 - `results/frozen/final_model_coefficients.csv` — frozen model (intercept, PDK2, PDK4)
-- `results/frozen/verify_report.txt` — AUC / sensitivity / specificity verification
+- `results/frozen/verify_report.txt` — AUC / sensitivity / specificity reproduction summary
 - `results/hub_genes.txt` — 5 hub genes
 - `results/supplement/` — named supplementary-table copies: `TableS5_training_cutoff_transfer.csv` (Table S5), `TableS16_gse273763_calibration_dual.csv` (Table S16), and the full proteome tables `TableS22_FFPE_proteome_full.csv` / `TableS24_glomerular_proteome_full.csv` (produced in code_repo_B/B1, not by this pipeline; Tables S22 / S24 carry the panel rows; these supplementary-table copies are in the GitHub mirror under pipeline/results/supplement/, not in this zip)
 - `figures/*.tif` — 9 publication-ready figure canvases (in-panel titles erased by the step-15 panel-title removal step)

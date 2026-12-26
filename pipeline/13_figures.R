@@ -211,18 +211,9 @@ png(file.path(fig_dir, "Fig4A_venn.png"),
     width = 4110, height = 2700, res = 600)
 v <- venn.diagram(venn_list, filename = NULL,
                   fill = c("#F4B183", "#9DC3E6", "#C5E0B4"), alpha = .55,
-                  cex = 1.2, cat.cex = .9, margin = .10,
+                  cex = 1.2, cat.cex = .9, margin = .14,
+                  cat.pos = c(-55, 40, 180), cat.dist = c(.14, .14, .14),
                   fontfamily = "sans", cat.fontfamily = "sans")
-# white backing behind the three set labels: the ellipse borders cross the label positions
-for (gi in seq_along(v)) {
-  g <- v[[gi]]
-  if (inherits(g, "text") && g$label %in% names(venn_list)) {
-    v[[gi]] <- gTree(children = gList(
-      rectGrob(x = g$x, y = g$y, width = grobWidth(g) + unit(2, "mm"),
-               height = grobHeight(g) + unit(1.4, "mm"),
-               gp = gpar(col = NA, fill = "white", alpha = 0.92)), g))
-  }
-}
 grid.draw(v)
 grid.text("A", x = unit(2, "mm"), y = unit(1, "npc") - unit(2, "mm"),
           gp = gpar(fontsize = 11, fontface = "bold"))
@@ -452,18 +443,18 @@ p_hat <- fitted(g1)
 png(file.path(fig_dir, "Fig7B_calibration_GSE142025.png"),
     width = 2060, height = 2060, res = 600, pointsize = 10)
 # The statistics block val.prob draws by default is switched off
-# (statloc = FALSE): its value column starts at x = 0.225, so the two
-# longest labels ("C (ROC)", "Intercept") overprint the numbers, and the
-# ideal line and the lowess curve run through the last rows. The block is
-# redrawn from the returned statistics with separate label and value columns
-# on an opaque background. Labels sit where rms puts them (anchor 0, 0.99);
-# the other numbers are pixel positions on the 2060 x 2060 source canvas.
+# (statloc = FALSE): its value column starts at x = 0.225, so the longest
+# labels overprint the numbers, and the ideal line and the lowess curve run
+# through the last rows. The block is redrawn from the returned statistics
+# with separate label and value columns on an opaque background. Labels sit
+# where rms puts them (anchor 0, 0.99); the other numbers are pixel positions
+# on the 2060 x 2060 source canvas.
 vp <- val.prob(p_hat, y3, statloc = FALSE, legendloc = FALSE)
-dostats <- c("Brier", "Intercept", "Slope", "Emax", "Eavg", "S:p")
+dostats <- c("Brier", "Emax", "Eavg", "S:p")
 stopifnot(all(dostats %in% names(vp)))
 px_x <- function(p) grconvertX(p, "device", "user")
 px_y <- function(p) grconvertY(p, "device", "user")
-rect(px_x(458), px_y(1429), px_x(1050), px_y(454), col = "white", border = NA)  # white panel behind the statistics block
+rect(px_x(458), px_y(780), px_x(1050), px_y(454), col = "white", border = NA)  # white panel behind the statistics block
 text(0, 0.99, paste(dostats, collapse = "\n"), adj = c(0, 1), cex = 0.7)
 vals <- format(round(vp[dostats], 3), trim = TRUE)
 # right-aligned at the width of one d.ddd value, so the digits line up in a

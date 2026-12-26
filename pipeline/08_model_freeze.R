@@ -236,7 +236,7 @@ k5 <- p10$group %in% c("DN", "Control")
 scen[[6]]$yy <- as.integer(p10$group[k5] == "DN")
 scen[[6]]$ss <- sc(e10[, k5, drop = FALSE])
 
-lines <- "Frozen-model verification report (canonical deviance-criterion coefficients)"
+lines <- "Frozen-model reproduction summary (canonical deviance-criterion coefficients)"
 lines <- c(lines, "")
 lines <- c(lines, sprintf("coefficients: intercept=%.5f  PDK2=%.5f  PDK4=%.5f",
                           bh[["(Intercept)"]], bh[["PDK2"]], bh[["PDK4"]]))

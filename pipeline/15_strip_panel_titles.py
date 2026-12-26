@@ -31,7 +31,7 @@ FIGS = {
         "c": (520, 2600, 1838, 1958),
     },
     "Fig4_candidates.tif": {                    # main-text Fig. 3 (a Venn, b candidate bars)
-        "b": (310, 2090, 1955, 2068),           # panel a (Venn) has no title
+        "b": (310, 2090, 1845, 1946),           # panel a (Venn) has no title
     },
     "Fig6_ml_screening.tif": {                  # main-text Fig. 4 (a-e)
         "a": (300, 1300, 148, 240),
