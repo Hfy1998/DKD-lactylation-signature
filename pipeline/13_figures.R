@@ -63,9 +63,9 @@ box_at(17, 13.5, 33.6, 13.6, paste0(
   "GSE142025 (incl. early DN)\n",
   "GSE104948 | GSE273763 (FFPE)\n",
   "ROC: all cohorts\n",
-  "Calibration: both; DCA: GSE142025"), "#FCE4EC", cex = 0.80, ty = -0.14)
+  "Calibration: both; DCA: GSE142025"), "#FCE4EC", cex = 0.78, ty = 0.4)
 box_at(50.5, 14, 27, 6, "snRNA-seq localization\n(GSE131882; 29,048 nuclei)", "#FCE4EC")
-box_at(84, 14, 28.4, 9.2, "Immune infiltration\nssGSEA (18 cell types)\nGSE142025; GSE273763 (FFPE):\nSupplementary Table S17", "#FCE4EC", cex = 0.85)
+box_at(84, 14, 28.4, 9.2, "Immune infiltration\nssGSEA (18 cell types)\nGSE142025; GSE273763 (FFPE):\nSupplementary Table S17", "#FCE4EC", cex = 0.78)
 box_at(48.5, 1.5, 55, 6, "Candidate lactate\u2013lactylation-axis readout for DKD", "#D1C4E9", 0.9)
 
 arr(21, 53.2, 21, 47.6);        text(22.3, 50.4, "training", cex = 0.75, adj = c(0, -0.2))
