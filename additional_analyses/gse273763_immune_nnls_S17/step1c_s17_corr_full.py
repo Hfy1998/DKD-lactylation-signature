@@ -9,6 +9,7 @@ import pandas as pd
 from scipy.stats import spearmanr
 
 OUT = os.path.join("results", "aux", "4_new_cohort")
+os.makedirs(OUT, exist_ok=True)
 CELLS = ["B_cells", "T_cells", "T_helper_cells", "Tcm", "Tem", "Th1_cells", "Th2_cells", "TFH",
          "CD8_T_cells", "Cytotoxic_cells", "NK_cells", "NK_CD56dim_cells", "DC", "iDC", "Eosinophils",
          "Macrophages", "Mast_cells", "Neutrophils"]
@@ -45,7 +46,7 @@ for tag in ("log2CPM", "medianRatio"):
             for scope, mask in (("all", np.ones(len(ss), bool)), ("DN_only", is_dn)):
                 r, p = spearmanr(v[mask], s[mask])
                 rows.append(dict(caliber=tag, gene=gene, cell=cell, scope=scope,
-                                 rho=round(r, 3), p=round(p, 6)))
+                                 rho=round(r, 3), p=p))  # untruncated
 out = pd.DataFrame(rows)
 out.to_csv(os.path.join(OUT, "gse273763_pdk_corr_full.csv"), index=False)
 print(f"rows: {len(out)} -> {os.path.join(OUT, 'gse273763_pdk_corr_full.csv')}")

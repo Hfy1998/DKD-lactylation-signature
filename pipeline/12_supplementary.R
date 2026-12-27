@@ -30,7 +30,10 @@ cat("genes:", length(genes), "| cells (Normal_mucosa excluded):", length(cells),
 P <- Q <- R <- matrix(NA_real_, length(genes), length(cells),
                       dimnames = list(genes, cells))
 for (g in genes) for (cc in cells) {
-  ct <- suppressWarnings(cor.test(as.numeric(expr[g, ]), ssg[[cc]], method = "spearman"))
+  # asymptotic p (exact = FALSE), the study-wide Spearman convention; the
+  # exact-permutation path underflows to literal 0 in the extreme tail
+  ct <- suppressWarnings(cor.test(as.numeric(expr[g, ]), ssg[[cc]], method = "spearman",
+                                  exact = FALSE))
   P[g, cc] <- ct$p.value
   R[g, cc] <- ct$estimate
 }
@@ -179,7 +182,7 @@ for (nm in names(ctx)) {
       AUC_as_trained = round(a[["auc"]], 3),
       AUC_oriented = round(max(a[["auc"]], 1 - a[["auc"]]), 3),
       direction_reversed = ifelse(a[["auc"]] < 0.5, "True", "False"),
-      p = round(a[["p"]], 6),
+      p = a[["p"]],  # untruncated
       Table2 = if (fname == "PDK2/PDK4_signature" && nm %in% names(TABLE2))
                  TABLE2[[nm]] else NA_real_)
   }

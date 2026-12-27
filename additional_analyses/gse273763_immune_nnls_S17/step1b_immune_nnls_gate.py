@@ -15,6 +15,7 @@ from scipy.stats import mannwhitneyu, spearmanr
 BASE = os.path.dirname(os.path.abspath(__file__))
 REF = os.path.join(BASE, "..", "2_cross_deconv")
 OUT = os.path.join("results", "aux", "4_new_cohort")
+os.makedirs(OUT, exist_ok=True)
 
 with gzip.open(os.path.join("data", "GSE273763", "GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz"), "rt",
                encoding="utf-8", errors="replace") as f:

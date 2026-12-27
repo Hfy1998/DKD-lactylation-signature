@@ -10,6 +10,7 @@
 suppressWarnings(suppressMessages({ library(GSVA); library(data.table) }))
 set.seed(42)
 OUT <- "results/aux/4_new_cohort"
+if (!dir.exists(OUT)) dir.create(OUT, recursive = TRUE)
 
 clean_cols <- function(m) { colnames(m) <- gsub("\\s+", "", colnames(m)); m }
 
