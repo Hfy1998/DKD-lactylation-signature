@@ -2,7 +2,7 @@
 # Is the PDK2-macrophage coupling macrophage-specific, or a general
 # myeloid/tissue-composition effect? Tests the PDK2-macrophage correlation
 # against the PDK2-iDC and PDK2-DC correlations (dependent overlapping
-# correlations: bootstrap 10k, seed 42, plus Steiger z on ranks), and partial
+# correlations: bootstrap 10k, seed 42), and partial
 # versions controlling tubular-content and fibrosis proxies, in the training
 # cohort and the RNA-seq replication GSE142025.
 # Run from the project root. Output: results/aux/macro_idc_asymmetry.csv
@@ -48,7 +48,6 @@ ss_of <- function(e) {
   gsva(par, verbose = FALSE)
 }
 
-suppressWarnings(suppressMessages(library(psych)))
 boot_diff <- function(v1, v2, v3, B = 10000) { # v2/v3 correlate with v1; diff of spearman rhos
   n <- length(v1)
   d <- replicate(B, {
@@ -75,7 +74,6 @@ run_cohort <- function(label, e, pdk2) {
     r1 <- suppressWarnings(cor(pdk2, mac, method = "spearman"))
     r2 <- suppressWarnings(cor(pdk2, v_other, method = "spearman"))
     rab <- suppressWarnings(cor(mac, v_other, method = "spearman"))
-    sz <- steiger(r1, r2, rab, n)
     bd <- boot_diff(pdk2, mac, v_other)
     add(data.frame(cohort = label, analysis = paste0("PDK2mac_vs_PDK2", other),
                    rho_macro = round(r1, 3), rho_other = round(r2, 3),
@@ -89,7 +87,7 @@ run_cohort <- function(label, e, pdk2) {
       add(data.frame(cohort = label, analysis = paste0("PDK2mac_vs_PDK2", other, "_partial"),
                      rho_macro = round(r1p, 3), rho_other = round(r2p, 3),
                      diff = round(r1p - r2p, 3), boot_lo = NA, boot_hi = NA,
-                     boot_p = NA, steiger_z = NA, steiger_p = NA,
+                     boot_p = NA,
                      n = n, note = "partial Spearman controlling tubule and fibrosis", stringsAsFactors = FALSE))
     }
   }

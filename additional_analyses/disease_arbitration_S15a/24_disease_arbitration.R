@@ -146,7 +146,6 @@ addrow(analysis = "PDK2mac_minus_PDK4mac_GSE142025", estimate = round(r12 - r13,
 cat(sprintf("bootstrap diff: est=%.3f CI=(%.3f-%.3f) P=%.3g\n",
             r12 - r13, quantile(diffs, .025), quantile(diffs, .975), pboot))
 
-cat(sprintf("Steiger z=%.2f P=%.3g\n", zstat, psteiger))
 
 # control-subgroup PDK2-mac rho + bootstrap CI (n=9)
 ctl <- grp14 == "Control"

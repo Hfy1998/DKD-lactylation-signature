@@ -1,14 +1,22 @@
-﻿analysis,estimate,lo,hi,n1,n2,p,note
-HT_vs_LD_GPL24120,1,1,1,15,3,,frozen signature; z-standardized within subset
-HT_vs_LD_GPL24120_PDK4,1,1,1,15,3,,PDK4 single-gene AUC; HT-vs-LD comparison (GPL24120)
-score_vs_tub_GSE96804,-0.452,,,61,,0.0002948,""
-score_vs_fib_GSE96804,0.62,,,61,,2.104e-07,""
-score_vs_tub_GSE96804_DNonly,-0.383,,,41,,0.01393,""
-score_vs_fib_GSE96804_DNonly,0.472,,,41,,0.002063,""
-score_vs_tub_GSE142025,-0.543,,,36,,0.0006139,""
-score_vs_fib_GSE142025,0.74,,,36,,1.011e-06,""
+analysis,estimate,lo,hi,n1,n2,p,note
+HT_vs_LD_GPL24120,1,1,1,15,3,,"frozen signature; z-standardized within subset; complete separation, CI as in Table 2 (percentile bootstrap, B = 4,000, seed 42)"
+median_score_DN_GPL24120,-1.869,,,5,,,descriptive summary (no test); single fixed training-set z anchor
+median_score_HT_GPL24120,-3.322,,,15,,,descriptive summary (no test); single fixed training-set z anchor
+median_score_LD_GPL24120,-8.933,,,3,,,descriptive summary (no test); single fixed training-set z anchor
+median_score_TN_GPL24120,-4.988,,,2,,,descriptive summary (no test); single fixed training-set z anchor
+HT_vs_LD_GPL24120_PDK4,1,1,1,15,3,,"PDK4 single-gene AUC; HT-vs-LD comparison (GPL24120); complete separation, CI as in Table 2 (percentile bootstrap, B = 4,000, seed 42)"
+score_vs_tub_GSE96804,-0.452,,,61,,0.0002948,
+score_vs_fib_GSE96804,0.62,,,61,,2.104e-07,
+score_vs_tub_GSE96804_DNonly,-0.383,,,41,,0.01393,
+score_vs_fib_GSE96804_DNonly,0.472,,,41,,0.002063,
+score_vs_tub_GSE142025,-0.543,,,36,,0.0006139,
+score_vs_fib_GSE142025,0.74,,,36,,1.011e-06,
 PDK2mac_minus_PDK4mac_GSE142025,-0.504,-0.85,-0.154,36,10000,0.0028,"bootstrap, two-sided"
-PDK2mac_vs_PDK4mac_t_test_GSE142025,-4.74,,,36,,3.989e-05,""
 PDK2mac_controlsub_GSE142025,-0.517,-0.947,0.217,9,10000,,bootstrap 95% CI
 PDK2mac_partial_GSE142025,-0.524,,,36,,,raw=-0.844; adjusted for tubule and fibrosis
 PDK2mac_minus_PDK4mac_GSE142025_DKDonly,-0.64,-1.084,-0.131,27,10000,0.015,"DKD-only paired bootstrap, B = 10000"
+score_vs_tub_GSE273763,-0.245,,,63,,0.05314,"FFPE matrix M, log2CPM caliber; Spearman exact = FALSE"
+score_vs_fib_GSE273763,0.261,,,63,,0.03845,"FFPE matrix M, log2CPM caliber; Spearman exact = FALSE"
+score_vs_tub_GSE273763_medianRatio,-0.274,,,63,,0.02993,"FFPE matrix M, medianRatio caliber; Spearman exact = FALSE"
+score_vs_fib_GSE273763_medianRatio,0.205,,,63,,0.1063,"FFPE matrix M, medianRatio caliber; Spearman exact = FALSE"
+score_vs_tub_GSE294519,-0.465,,,36,,0.004,tubular-region DSP cohort; tubular proxy = mean of raw LRP2/CUBN

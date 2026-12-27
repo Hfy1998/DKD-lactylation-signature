@@ -67,7 +67,7 @@ order_24 = ['HT_vs_LD_GPL24120', 'HT_vs_LD_GPL24120_PDK4',
             'score_vs_tub_GSE96804', 'score_vs_fib_GSE96804',
             'score_vs_tub_GSE96804_DNonly', 'score_vs_fib_GSE96804_DNonly',
             'score_vs_tub_GSE142025', 'score_vs_fib_GSE142025',
-            'PDK2mac_minus_PDK4mac_GSE142025', 'PDK2mac_vs_PDK4mac_Steiger_GSE142025',
+            'PDK2mac_minus_PDK4mac_GSE142025',
             'PDK2mac_controlsub_GSE142025', 'PDK2mac_partial_GSE142025',
             'PDK2mac_minus_PDK4mac_GSE142025_DKDonly']
 CI = '; complete separation, CI as in Table 2 (percentile bootstrap, B = 4,000, seed 42)'
