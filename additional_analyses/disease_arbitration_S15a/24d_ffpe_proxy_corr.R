@@ -33,7 +33,9 @@ for (spec in list(list(tag = "log2CPM", mx = norm_cpm(M)),
   for (v in c("tub", "fib")) {
     rho <- suppressWarnings(cor(sc, pr[[v]], method = "spearman"))
     pv <- suppressWarnings(cor.test(sc, pr[[v]], method = "spearman", exact = FALSE)$p.value)
-    rows[[length(rows) + 1]] <- data.frame(analysis = paste0("score_vs_", v, "_GSE273763"),
+    ana <- paste0("score_vs_", v, "_GSE273763")
+    if (spec$tag == "medianRatio") ana <- paste0(ana, "_medianRatio")
+    rows[[length(rows) + 1]] <- data.frame(analysis = ana,
       estimate = round(rho, 3), lo = NA, hi = NA, n1 = ncol(M), n2 = NA,
       p = sprintf("%.4g", pv),
       note = paste0("FFPE matrix M, ", spec$tag, " caliber; Spearman exact = FALSE"))

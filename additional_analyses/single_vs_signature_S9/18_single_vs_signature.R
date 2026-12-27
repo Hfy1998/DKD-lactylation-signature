@@ -21,9 +21,15 @@ row_out <- list(); i <- 0
 addrow <- function(label, e, yy, n_case, n_ctrl) {
   s <- sig(e); p4 <- one(e, "PDK4"); p2 <- one(e, "PDK2")
   m4v <- med(e, "PDK4", yy); m2v <- med(e, "PDK2", yy)
-  p4o <- p4 * ifelse(m4v[1] < m4v[2], -1, 1)   # orientation aligned: case side high, DeLong valid
-  r_s <- roc(yy, s, quiet = TRUE); r4 <- roc(yy, p4o, quiet = TRUE)
-  r2 <- roc(yy, p2, direction = "auto", quiet = TRUE)
+  # orient every score to "cases high" by the observed medians, then build all
+  # three roc objects with one fixed direction = "<" (no auto-flip, no DeLong
+  # direction warning); all AUCs and DeLong P values are unchanged
+  so <- s * ifelse(median(s[yy == 1]) < median(s[yy == 0]), -1, 1)
+  p4o <- p4 * ifelse(m4v[1] < m4v[2], -1, 1)
+  p2o <- p2 * ifelse(m2v[1] < m2v[2], -1, 1)
+  r_s <- roc(yy, so, quiet = TRUE, direction = "<")
+  r4 <- roc(yy, p4o, quiet = TRUE, direction = "<")
+  r2 <- roc(yy, p2o, quiet = TRUE, direction = "<")
   dl <- tryCatch(roc.test(r_s, r4, method = "delong")$p.value, error = function(e) NA)
   dl2 <- tryCatch(roc.test(r_s, r2, method = "delong")$p.value, error = function(e) NA)
   i <<- i + 1

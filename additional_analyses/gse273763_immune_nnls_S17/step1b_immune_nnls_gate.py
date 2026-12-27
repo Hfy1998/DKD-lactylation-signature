@@ -16,7 +16,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 REF = os.path.join(BASE, "..", "2_cross_deconv")
 OUT = os.path.join("results", "aux", "4_new_cohort")
 
-with gzip.open(os.path.join(OUT, "GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz"), "rt",
+with gzip.open(os.path.join("data", "GSE273763", "GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz"), "rt",
                encoding="utf-8", errors="replace") as f:
     Mraw = pd.read_csv(f, sep="\t", index_col=0)
 Mraw.columns = Mraw.columns.str.replace(r"\s+", "", regex=True)
@@ -84,7 +84,7 @@ for tag, E in (("log2CPM", CAL["log2CPM"]), ("medianRatio", CAL["medianRatio"]))
     r_all, p_all = spearmanr(sub.loc["PDK2"].values, F["B"].values)
     r_dn, p_dn = spearmanr(sub.loc["PDK2"].values[isd], F["B"].values[isd])
     nrows.append(dict(caliber=tag, B_median_DN=round(F["B"][isd].median(), 4), B_median_Ctrl=round(F["B"][~isd].median(), 4),
-                      B_p=round(u.pvalue, 6), PDK2xB_rho=round(r_all, 3), PDK2xB_p=round(p_all, 6),
+                      B_p=u.pvalue, PDK2xB_rho=round(r_all, 3), PDK2xB_p=round(p_all, 6),
                       PDK2xB_DN_rho=round(r_dn, 3), PDK2xB_DN_p=round(p_dn, 6)))
 nn = pd.DataFrame(nrows)
 nn.to_csv(os.path.join(OUT, "gse273763_nnls_B_proxy.csv"), index=False)

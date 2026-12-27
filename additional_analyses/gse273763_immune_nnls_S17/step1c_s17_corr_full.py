@@ -13,10 +13,10 @@ CELLS = ["B_cells", "T_cells", "T_helper_cells", "Tcm", "Tem", "Th1_cells", "Th2
          "CD8_T_cells", "Cytotoxic_cells", "NK_cells", "NK_CD56dim_cells", "DC", "iDC", "Eosinophils",
          "Macrophages", "Mast_cells", "Neutrophils"]
 
-with open(os.path.join(OUT, "GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz"), "rb") as fh:
-    import gzip
-    with gzip.open(fh, "rt", encoding="utf-8", errors="replace") as f:
-        Mraw = pd.read_csv(f, sep="\t", index_col=0)
+import gzip
+with gzip.open(os.path.join("data", "GSE273763", "GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz"), "rt",
+               encoding="utf-8", errors="replace") as f:
+    Mraw = pd.read_csv(f, sep="\t", index_col=0)
 Mraw.columns = Mraw.columns.str.replace(r"\s+", "", regex=True)
 Mraw.index = Mraw.index.astype(str).str.upper()
 Mraw = Mraw.loc[~Mraw.index.duplicated(keep="first")]

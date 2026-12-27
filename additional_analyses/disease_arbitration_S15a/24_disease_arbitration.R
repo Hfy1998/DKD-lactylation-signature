@@ -52,14 +52,9 @@ cat(sprintf("HT_vs_LD_GPL24120: AUC=%.3f CI=(%.3f-%.3f) n=%d vs %d\n",
 addrow(analysis = "HT_vs_LD_GPL24120", estimate = round(as.numeric(auc(r)), 3),
        lo = round(ci.auc(r)[1], 3), hi = round(ci.auc(r)[3], 3),
        n1 = length(ht), n2 = length(ld), note = "frozen signature; z-standardized within subset")
-# descriptive medians per group (z within full platform)
-sc_all <- sig_of(as.matrix(e))
-for (gp in c("DN", "HT", "LD_", "TN")) {
-  idx <- which(g$grp == gp)
-  if (length(idx)) addrow(analysis = paste0("median_score_", gp, "_GPL24120"),
-                          estimate = round(median(sc_all[idx]), 3), lo = NA, hi = NA,
-                          n1 = length(idx), n2 = NA, note = "descriptive summary (no test)")
-}
+# descriptive group medians are taken from the fixed training-z anchor values
+# (19g, control_sensitivity_S10/train_z_gpl24120_medians.csv) by the archive
+# builder 24e_build_tableS15a.py; the platform-z medians are not shipped
 # PDK4 single gene for context (direction-oriented)
 p4 <- as.numeric(zrows(as.matrix(e["PDK4", c(ht, ld), drop = FALSE]))[1, ])
 r4 <- roc(y, p4, quiet = TRUE)

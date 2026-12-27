@@ -94,7 +94,7 @@ bh <- as.matrix(coef(cv2, s = "lambda.1se"))
 score_tr <- as.vector(Xh %*% bh[-1, , drop = FALSE] + bh["(Intercept)", 1])
 roc_tr <- roc(y, score_tr, quiet = TRUE)
 
-# Honest 10-fold CV AUC (refit glmnet inside every fold)
+# 10-fold CV AUC (refit glmnet inside every fold)
 set.seed(42)
 folds_cv <- sample(rep(1:10, length.out = length(y)))
 cv_auc <- vapply(1:10, function(f) {

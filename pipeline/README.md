@@ -55,7 +55,7 @@ Step 8 freezes the canonical deviance-criterion fit (`cv.glmnet`, default `type.
 | `data/GEO/GPL571_family.soft.gz`, `GPL22945_family.soft.gz`, `GPL24120_family.soft.gz` | SOFT family files of the platform records |
 | `data/GEO/GSE96804_family.soft.gz` | SOFT family file of the GSE96804 series record |
 | `data/GEO/GSE142025_raw/` | extract `GSE142025_RAW.tar` here |
-| `data/GSE273763/GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz`, `data/GSE273763/GSE273763_countsmatrix.txt.gz` | GSE273763 supplementary files |
+| `data/GSE273763/GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz` | GSE273763 supplementary file: the bulk matrix M is a raw integer-count matrix; the pipeline scores it as log2(CPM+1) with within-cohort z (primary caliber), with a DESeq2 median-of-ratios normalization of the same matrix as sensitivity (step 9); the separately deposited `GSE273763_countsmatrix_controlandDKDkidney.txt.gz` quantification matrix C (kept for reference only, filename as on GEO) is deprecated and not read |
 | `data/GSE294519/GSE294519_Normalization_data_allsamples.txt.gz` | GSE294519 supplementary file |
 | `data/scrna/GSM3823939–GSM3823944_*.dgecounts.rds.gz` | GSE131882 supplementary files |
 

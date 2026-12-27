@@ -68,7 +68,7 @@ auc_t = auc(s_t)
 rows.append(dict(feature="PDK2+PDK4 signature", AUC_within_z=round(auc_w, 3),
                  AUC_training_z=round(auc_t, 3), delta=round(auc_t - auc_w, 3)))
 
-# pipeline-level assert: within-z must reproduce the shipped 0.805
+# pipeline-level assert: within-z must reproduce the shipped 0.669
 assert abs(round(auc_w, 3) - 0.669) < 0.001, f"within-z AUC {auc_w:.4f} != 0.669"
 
 out = 'results/aux/gse273763_train_z.csv'

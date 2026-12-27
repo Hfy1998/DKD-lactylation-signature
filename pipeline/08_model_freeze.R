@@ -184,9 +184,11 @@ optimism <- mean(app[valid] - tst[valid])
 apparent_auc <- as.numeric(auc(roc(y, sc(train_expr), quiet = TRUE, direction = "<")))
 m4 <- data.frame(
   metric = c("B", "valid_B", "apparent_AUC", "mean_test_AUC", "sd_test_AUC",
-             "optimism", "optimism_corrected_AUC", "exact_PDK2PDK4_freq", "mean_n_hub"),
+             "optimism", "optimism_corrected_AUC", "exact_PDK2PDK4_freq", "mean_n_hub",
+             "mean_boot_apparent_AUC"),
   value = c(B, sum(valid), apparent_auc, mean(tst[valid]), sd(tst[valid]), optimism,
-            apparent_auc - optimism, mean(exact2[valid]), mean(nh[valid])))
+            apparent_auc - optimism, mean(exact2[valid]), mean(nh[valid]),
+            mean(app[valid])))
 fwrite(m4, "results/bootstrap/M4_bootstrap_pipeline.csv")
 sel <- data.frame(gene = names(sel_cnt), count = as.integer(sel_cnt))
 sel$freq_of_200 <- round(sel$count / B, 3)

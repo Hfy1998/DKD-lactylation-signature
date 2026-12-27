@@ -14,7 +14,7 @@ OUT <- "results/aux/4_new_cohort"
 clean_cols <- function(m) { colnames(m) <- gsub("\\s+", "", colnames(m)); m }
 
 # the raw-count matrix M (gene-symbol rows); two calibers derived from it
-M <- read.table(gzfile(file.path(OUT, "GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz")),
+M <- read.table(gzfile(file.path("data", "GSE273763", "GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz")),
                 sep = "\t", header = TRUE, row.names = 1, check.names = FALSE)
 M <- clean_cols(M)
 stopifnot(ncol(M) == 63)
@@ -84,15 +84,4 @@ run_ssgsea <- function(expr, tag) {
 run_ssgsea(cpm, "log2CPM")
 run_ssgsea(mor, "medianRatio")
 
-# Export the NNLS B-cell-proxy subset (marker genes + PDK genes, both calibers)
-# Note: step1b_immune_nnls_gate.py performs the equivalent computation in memory (422-marker reference results/aux/2_cross_deconv/
-#     ref_signature_marker_linear.csv); the combined marker list exported here is the one in 2x_myeloid_ref.
-markers <- read.csv("results/aux/2x_myeloid_ref/ref_marker_list_combined.csv", stringsAsFactors = FALSE)
-mk <- unique(markers$gene)
-for (mobj in list(list(nm = "log2CPM", m = cpm), list(nm = "medianRatio", m = mor))) {
-  hit <- intersect(union(mk, c("PDK2", "PDK4")), rownames(mobj$m))
-  df <- as.data.frame(mobj$m[hit, ]); df$gene <- rownames(df)
-  fwrite(df, file.path(OUT, paste0("gse273763_bulk_subset_", mobj$nm, ".csv")))
-  cat(sprintf("[%s NNLS subset] %d genes x %d samples\n", mobj$nm, length(hit), ncol(mobj$m)))
-}
 cat("\nSTEP1_IMMUNE_DONE\n")

@@ -43,7 +43,7 @@ FIGS = {
         "b": (1704, 2735, 177, 265),
         "c": (3126, 3958, 174, 268),
         "d": (423, 1397, 1774, 1855),
-        "e": (2800, 3890, 1760, 1860),
+        "e": (2800, 3935, 1755, 1862),   # 2026-12-27: right edge extended over the reflowed title's closing paren (ink to x3916; panel border at x4018)
     },
     "Fig7_validation.tif": {                    # main-text Fig. 5 (b calibration, c DCA; a has no title)
         "b": (197, 2010, 3598, 3701),
