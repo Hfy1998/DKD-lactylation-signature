@@ -146,13 +146,15 @@ addrow(analysis = "PDK2mac_minus_PDK4mac_GSE142025", estimate = round(r12 - r13,
 cat(sprintf("bootstrap diff: est=%.3f CI=(%.3f-%.3f) P=%.3g\n",
             r12 - r13, quantile(diffs, .025), quantile(diffs, .975), pboot))
 
-# Steiger z on ranks (dependent overlapping correlations) as cross-check
+# Steiger test for dependent overlapping correlations (psych::r.test,
+# method = "steiger"; the previous hand-rolled z omitted the criterion
+# correlation in the standard error and overstated significance)
+suppressWarnings(suppressMessages(library(psych)))
 rr <- data.frame(apply(cbind(pdk2, pdk4, mac), 2, rank))
-z12 <- atanh(cor(rr$pdk2, rr$mac)); z13 <- atanh(cor(rr$pdk4, rr$mac)); r23r <- cor(rr$pdk2, rr$pdk4)
-detR <- 1 - cor(rr$pdk2, rr$mac)^2 - cor(rr$pdk4, rr$mac)^2 - r23r^2 + 2 * cor(rr$pdk2, rr$mac) * cor(rr$pdk4, rr$mac) * r23r
-se <- sqrt((n - 3) / ((n - 1) * (1 + r23r)) * detR) / (n - 3)  # Steiger 1980 SE on z-scale ~
-zstat <- (z12 - z13) / sqrt(2 * (1 - r23r) / (n - 3))
-psteiger <- 2 * pnorm(-abs(zstat))
+st <- psych::r.test(n = n, r12 = cor(rr$pdk2, rr$mac), r13 = cor(rr$pdk4, rr$mac),
+                    r23 = cor(rr$pdk2, rr$pdk4))
+zstat <- st$t
+psteiger <- st$p
 addrow(analysis = "PDK2mac_vs_PDK4mac_Steiger_GSE142025", estimate = round(zstat, 2),
        lo = NA, hi = NA, n1 = n, n2 = NA, note = "", p = sprintf("%.4g", psteiger))
 cat(sprintf("Steiger z=%.2f P=%.3g\n", zstat, psteiger))

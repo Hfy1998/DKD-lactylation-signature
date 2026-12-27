@@ -48,11 +48,10 @@ ss_of <- function(e) {
   gsva(par, verbose = FALSE)
 }
 
-steiger <- function(a, b, r_ab, n) { # z-test for two dependent overlapping correlations (on ranks)
-  z_a <- atanh(a); z_b <- atanh(b)
-  se <- sqrt(2 * (1 - r_ab) / (n - 3))
-  zstat <- (z_a - z_b) / se
-  c(zstat, 2 * pnorm(-abs(zstat)))
+suppressWarnings(suppressMessages(library(psych)))
+steiger <- function(a, b, r_ab, n) { # Steiger test for two dependent overlapping correlations (on ranks; psych::r.test)
+  st <- psych::r.test(n = n, r12 = a, r13 = b, r23 = r_ab)
+  c(st$z, st$p)
 }
 boot_diff <- function(v1, v2, v3, B = 10000) { # v2/v3 correlate with v1; diff of spearman rhos
   n <- length(v1)

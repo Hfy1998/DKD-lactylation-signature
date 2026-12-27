@@ -70,9 +70,13 @@ xpar <- list(objective = "binary:logistic", eval_metric = "auc",
              max_depth = 3, eta = 0.1)
 cvb <- xgb.cv(data = dtrain, params = xpar, nrounds = 300, folds = folds5,
               early_stopping_rounds = 20, verbose = 0)
+# xgboost >= 3: the xgb.cv result carries no best_iteration field (the old
+# fallback silently degraded to the 10-round floor); take the CV-optimal
+# round from the evaluation log instead
+best_round <- which.max(cvb$evaluation_log$test_auc_mean)
 bst <- xgboost(x = X, y = factor(y, levels = c(0, 1)),
                max_depth = 3, learning_rate = 0.1, objective = "binary:logistic",
-               nrounds = max(cvb$best_iteration, 10), nthread = 2)
+               nrounds = max(best_round, 10), nthread = 2)
 imp <- xgb.importance(model = bst)
 xgb_genes <- head(imp$Feature, 10)
 cat("XGBoost top:", paste(xgb_genes, collapse = ", "), "\n")
@@ -175,7 +179,7 @@ writeLines(c(
   sprintf("svm_rfe genes: %s", paste(rev(svm_genes), collapse = ", ")),
   sprintf("xgb top10: %s", paste(xgb_genes, collapse = ", ")),
   sprintf("hub: %s", paste(hub, collapse = ", ")),
-  sprintf("xgb best_iteration: %d", cvb$best_iteration),
+  sprintf("xgb best_iteration: %d", best_round),
   sprintf("training AUC apparent: %.3f  10-fold CV: %.3f +/- %.3f",
           as.numeric(auc(roc_tr)), mean(cv_auc), sd(cv_auc)),
   sprintf("decision rule: %s", decision)), "results/ml_screening.txt")

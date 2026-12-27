@@ -77,9 +77,10 @@ folds5 <- mk_folds(y, 5)
 xpar <- list(objective = "binary:logistic", eval_metric = "auc", max_depth = 3, eta = 0.1)
 cvb <- xgb.cv(data = dtrain, params = xpar, nrounds = 300, folds = folds5,
               early_stopping_rounds = 20, verbose = 0)
+best_round <- which.max(cvb$evaluation_log$test_auc_mean)  # xgboost >= 3: no best_iteration field
 bst <- xgboost(x = X, y = factor(y, levels = c(0, 1)),
                max_depth = 3, learning_rate = 0.1, objective = "binary:logistic",
-               nrounds = max(cvb$best_iteration, 10), nthread = 2)
+               nrounds = max(best_round, 10), nthread = 2)
 imp <- xgb.importance(model = bst); imp$Gain_pct <- imp$Gain * 100
 fwrite(imp, "results/frozen/xgb_importance.csv")
 xgb_genes <- head(imp$Feature, 10)
@@ -128,6 +129,7 @@ sc <- function(e) {
 B <- 200; n <- nrow(X)
 sel_cnt <- setNames(rep(0L, ncol(X)), colnames(X))
 app <- tst <- rep(NA_real_, B); nh <- integer(B); exact2 <- logical(B)
+exact_keep <- rep(NA_real_, B)
 svm_acc_b <- function(Xb, yb) {
   yfb <- factor(yb, levels = c(0, 1), labels = c("Ctrl", "DN"))
   rk_b <- svm_rfe_rank(Xb, yfb)
@@ -157,20 +159,23 @@ for (b in seq_len(B)) {
   fb5 <- mk_folds(yb, 5)
   cvbb <- xgb.cv(data = xgb.DMatrix(Xb, label = yb), params = xpar, nrounds = 300,
                  folds = fb5, early_stopping_rounds = 20, verbose = 0)
+  best_round_b <- which.max(cvbb$evaluation_log$test_auc_mean)
   bstb <- xgboost(x = Xb, y = factor(yb, levels = c(0, 1)), max_depth = 3,
                   learning_rate = 0.1, objective = "binary:logistic",
-                  nrounds = max(cvbb$best_iteration, 10), nthread = 2)
+                  nrounds = max(best_round_b, 10), nthread = 2)
   xb <- head(xgb.importance(model = bstb)$Feature, 10)
   sbg <- if (is.null(sb)) character(0) else sb$genes
   cnb <- table(c(lb, sbg, xb)); hb <- names(cnb)[cnb >= 2]
   if (length(hb) == 0) next
   nh[b] <- length(hb); sel_cnt[hb] <- sel_cnt[hb] + 1L
   exact2[b] <- identical(sort(hb), c("PDK2", "PDK4"))
+  exact_keep[b] <- NA_real_
   if (length(hb) < 2) next          # single-gene hub: no model to fit
   cvf <- suppressWarnings(cv.glmnet(Xb[, hb, drop = FALSE], yb, family = "binomial",
                                     alpha = 1, nfolds = 10))
   bb <- as.matrix(coef(cvf, s = "lambda.1se"))
   keep_g <- setdiff(rownames(bb)[bb[, 1] != 0], "(Intercept)")
+  exact_keep[b] <- identical(sort(keep_g), c("PDK2", "PDK4"))
   if (length(keep_g) == 0) next
   s_app <- as.vector(Xb[, keep_g, drop = FALSE] %*% bb[keep_g, 1] + bb[1, 1])
   s_tst <- as.vector(X[, keep_g, drop = FALSE] %*% bb[keep_g, 1] + bb[1, 1])
@@ -185,10 +190,10 @@ apparent_auc <- as.numeric(auc(roc(y, sc(train_expr), quiet = TRUE, direction = 
 m4 <- data.frame(
   metric = c("B", "valid_B", "apparent_AUC", "mean_test_AUC", "sd_test_AUC",
              "optimism", "optimism_corrected_AUC", "exact_PDK2PDK4_freq", "mean_n_hub",
-             "mean_boot_apparent_AUC"),
+             "mean_boot_apparent_AUC", "final_model_exact_pair_freq"),
   value = c(B, sum(valid), apparent_auc, mean(tst[valid]), sd(tst[valid]), optimism,
             apparent_auc - optimism, mean(exact2[valid]), mean(nh[valid]),
-            mean(app[valid])))
+            mean(app[valid]), mean(exact_keep[valid], na.rm = TRUE)))
 fwrite(m4, "results/bootstrap/M4_bootstrap_pipeline.csv")
 sel <- data.frame(gene = names(sel_cnt), count = as.integer(sel_cnt))
 sel$freq_of_200 <- round(sel$count / B, 3)
