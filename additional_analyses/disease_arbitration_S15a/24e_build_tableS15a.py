@@ -7,7 +7,7 @@
 # (iv) the GSE294519 tubular-proxy row recomputed here from the raw DSP matrix
 # (data/GSE294519/GSE294519_Normalization_data_allsamples.txt.gz; frozen
 # coefficients, within-cohort z, signature score vs the mean of the raw
-# LRP2/CUBN values (see the DSP row note below).
+# LRP2/CUBN values.
 # Notes carry the shipped presentation wording, so the archive matches the
 # packaged ESM_20 row-for-row. Run from the project root.
 import csv
