@@ -51,7 +51,7 @@ ss_of <- function(e) {
 suppressWarnings(suppressMessages(library(psych)))
 steiger <- function(a, b, r_ab, n) { # Steiger test for two dependent overlapping correlations (on ranks; psych::r.test)
   st <- psych::r.test(n = n, r12 = a, r13 = b, r23 = r_ab)
-  c(st$z, st$p)
+  c(st$t, st$p)
 }
 boot_diff <- function(v1, v2, v3, B = 10000) { # v2/v3 correlate with v1; diff of spearman rhos
   n <- length(v1)
