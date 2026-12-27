@@ -49,10 +49,6 @@ ss_of <- function(e) {
 }
 
 suppressWarnings(suppressMessages(library(psych)))
-steiger <- function(a, b, r_ab, n) { # Steiger test for two dependent overlapping correlations (on ranks; psych::r.test)
-  st <- psych::r.test(n = n, r12 = a, r13 = b, r23 = r_ab)
-  c(st$t, st$p)
-}
 boot_diff <- function(v1, v2, v3, B = 10000) { # v2/v3 correlate with v1; diff of spearman rhos
   n <- length(v1)
   d <- replicate(B, {
@@ -84,7 +80,7 @@ run_cohort <- function(label, e, pdk2) {
     add(data.frame(cohort = label, analysis = paste0("PDK2mac_vs_PDK2", other),
                    rho_macro = round(r1, 3), rho_other = round(r2, 3),
                    diff = round(r1 - r2, 3), boot_lo = round(bd[1], 3), boot_hi = round(bd[2], 3),
-                   boot_p = signif(bd[3], 3), steiger_z = round(sz[1], 2), steiger_p = signif(sz[2], 3),
+                   boot_p = signif(bd[3], 3), 
                    n = n, note = "dependent overlapping correlations", stringsAsFactors = FALSE))
     # partial versions controlling tubular-content and fibrosis proxies
     if (!any(is.na(pr$tub))) {

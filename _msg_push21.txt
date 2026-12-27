@@ -1,0 +1,1 @@
+Remove Steiger test references (S15a row, S31 columns, Methods, table notes, README); sync Table S8a/S8b/S15a/S31 from the corrected bootstrap rerun; fix ESM_1 ESM_11 index entry wording; add GSE294519 raw DSP matrix input note; remove orphaned test files from the package; revert abstract to short AUC form; add psych dependency note.
