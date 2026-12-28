@@ -1,5 +1,7 @@
 # map_gse273763_symbols.R ----
-# ENSG -> SYMBOL mapping and export of the symbolised counts matrix (GSE273763)
+# ENSG -> SYMBOL mapping and export of the symbolised matrix C (GSE273763):
+# archived staging step for 46_gse273763_score.py. Matrix C is not used by
+# the paper (see 46's header; 09_validation.R, GSE273763 block).
 suppressWarnings(suppressMessages({ library(org.Hs.eg.db) }))
 OUT <- "results/aux/4_new_cohort"
 cm <- read.table(gzfile(file.path(OUT, "GSE273763_countsmatrix.txt.gz")), sep = "\t",

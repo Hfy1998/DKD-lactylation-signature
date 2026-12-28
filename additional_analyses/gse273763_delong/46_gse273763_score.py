@@ -1,7 +1,23 @@
 # 46_gse273763_score.py ----
-# GSE273763 scoring: the submitter-normalized matrix shows a suspected 4095 intensity ceiling, so standard normalizations were applied to the counts matrix
-# Both calibers tabulated: counts-based log2(CPM+1) and DESeq2 median-of-ratios
-# (the primary submitter-normalized scheme is analyzed in 09_validation.R / Table 2)
+# GSE273763 archived re-scoring of the separately deposited quantification
+# matrix C (GSE273763_countsmatrix_controlandDKDkidney.txt.gz on GEO, kept
+# locally as the renamed copy data/GSE273763/GSE273763_countsmatrix.txt.gz;
+# Ensembl-keyed, symbolised by this folder's map_gse273763_symbols.R):
+# an independent check run alongside the paper's primary caliber. The
+# paper (09_validation.R / Table 2 / S18) scores the raw-count matrix M
+# (GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz) as log2(CPM+1) with a
+# DESeq2 median-of-ratios sensitivity; per 09_validation.R (GSE273763
+# block, lines 73-76): "The separate quant matrix C
+# (GSE273763_countsmatrix) is not used." The input
+# (results/aux/4_new_cohort/GSE273763_counts_symbol.csv.gz, written by
+# map_gse273763_symbols.R) and the output (GSE273763_counts_scoring.csv)
+# are run-time staging files, not part of this archive; the paper's
+# GSE273763 values (ESM_25 / Table S18) come from 09_validation.R on M and
+# do not depend on this script. Checked 2026-12-28: no 4095 ceiling exists
+# in either matrix (M 7/2,733,444 cells across 7 genes;
+# C 63/1,279,782 across 63 genes; no within-gene piles); M's PDK4 max
+# is exactly 4095 in one sample (next 3560), the clipping that cell
+# shifts the frozen-score AUC 0.669 -> 0.666.
 import gzip
 import os
 import numpy as np, pandas as pd
