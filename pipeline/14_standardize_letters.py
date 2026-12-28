@@ -69,9 +69,16 @@ FIGS = {
         xh=64,
         # b/c x0 pulled inside the y-axis tick-label strip (k-grid 1:23 moved
         # the top tick labels up into the old band; leftmost-candidate rule
-        # would otherwise erase a tick label instead of the native tag)
+        # would otherwise erase a tick label instead of the native tag).
+        # 2026-12-28 r14: the xgb panel's gain-bar labels are shown as current
+        # HGNC symbols; HIST1H4B -> H4C2 shortened the label column, and the
+        # leftmost tick-label glyph now sits at x 2719..2738, inside the old
+        # zone-c window - the leftmost-candidate rule erased that glyph and
+        # left the native 'C' tag in place. x0 2695 -> 2745 steps past the
+        # label strip's right edge (2738) and restores the native tag as the
+        # only isolated candidate in the window.
         zones={"a": (30, 260, 40, 240), "b": (1360, 1580, 40, 240),
-               "c": (2695, 2960, 40, 240), "d": (30, 260, 1640, 1840),
+               "c": (2745, 2960, 40, 240), "d": (30, 260, 1640, 1840),
                "e": (2480, 2700, 1640, 1840)},
         rows={"abc": 176, "de": 1782}, singles={},
         x={"a": 88, "b": 1416, "c": 2764, "d": 88, "e": 2662}),

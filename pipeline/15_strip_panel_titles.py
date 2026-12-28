@@ -40,8 +40,15 @@ FIGS = {
         # a/c/d re-measured 2026-12-27 for the k-grid 1:23 re-render (the
         # top-row panels re-flowed; d's title widened with the 2-hub boxplot)
         "a": (424, 1353, 174, 267),
-        "b": (1704, 2735, 177, 265),
-        "c": (3126, 3958, 174, 268),
+        # b/c x extents re-measured 2026-12-28 (r14): the display-level HGNC
+        # mapping (HIST1H4B -> H4C2) narrowed the xgb panel's y-axis label
+        # column and the patchwork top row re-flowed. The b title moved right
+        # (glyphs now at x 1766..2737, past the old x1 2735) and the c title
+        # left (glyphs at 3104..3920, its opening 'X' sat outside the old
+        # x0 3126). x1 2757 keeps the ring 5 px clear of the redrawn 'c'
+        # letter (x 2764..2827).
+        "b": (1746, 2757, 174, 268),
+        "c": (3084, 3940, 174, 268),
         "d": (423, 1397, 1774, 1855),
         "e": (2800, 3935, 1755, 1862),   # 2026-12-27: right edge extended over the reflowed title's closing paren (ink to x3916; panel border at x4018)
     },

@@ -16,6 +16,13 @@ suppressWarnings(suppressMessages({
   library(Seurat); library(grid)
 }))
 set.seed(42)
+# r14 (2026-12-28): display-level HGNC legacy->current symbol map. Figures
+# show current symbols; archived analysis outputs keep platform-annotated
+# symbols, and both are tabulated in the affected supplementary tables.
+hgnc_map <- c("HIST1H2BD" = "H2BC5", "HIST2H2AA4" = "H2AC19", "C11orf1" = "CFAP68",
+              "HIST1H3B" = "H3C2", "HIST1H4B" = "H4C2")
+hgnc_cur <- function(x) { hit <- x %in% names(hgnc_map)
+                           x[hit] <- unname(hgnc_map[x[hit]]); x }
 fig_dir <- "figures"
 dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
 png_dev <- function(filename, width, height, units = "in", res = 600, ...)
@@ -141,6 +148,7 @@ antisense <- grepl("-AS[0-9]$", top_pool$gene)
 top50 <- top_pool[!grepl(nc_prefixes, top_pool$gene) & !antisense][1:50]
 stopifnot(all(c("DUSP1", "EIF4EBP2", "PDK2", "PDK4", "MXD1") %in% top50$gene))
 mat <- t(scale(t(train_expr[top50$gene, ])))
+rownames(mat) <- hgnc_cur(top50$gene)
 ha <- HeatmapAnnotation(Group = train_ph$group,
                         col = list(Group = c(Control = "#2166AC", DN = "#B2182B")))
 col_fun <- colorRamp2(c(-2, 0, 2), c("#2166AC", "white", "#B2182B"))
@@ -309,6 +317,7 @@ mp2 <- ggplot(fs, aes(k, accuracy)) +
   ggtitle(sprintf("SVM-RFE (optimum k = %d)", fs$k[fs$is_best])) + labs(tag = "B") +
   theme(plot.title = element_text(size = 10))
 fx <- fread("results/frozen/xgb_importance.csv")
+fx$Feature <- hgnc_cur(fx$Feature)
 mp3 <- ggplot(head(fx, 10), aes(reorder(Feature, Gain_pct), Gain_pct)) +
   geom_col(fill = "#E69F00", width = .7) + coord_flip() +
   theme_bw(base_size = 10) + xlab(NULL) + ylab("Gain (%)") +
@@ -587,7 +596,7 @@ immune_corr <- read.csv("results/immune_gene_corr.csv", stringsAsFactors = FALSE
                         check.names = FALSE)
 stopifnot(is.character(immune_corr$gene))
 cm <- as.matrix(immune_corr[, setdiff(colnames(immune_corr), c("gene", "Normal_mucosa"))])
-rownames(cm) <- immune_corr$gene
+rownames(cm) <- hgnc_cur(immune_corr$gene)
 col_fun2 <- colorRamp2(c(-.6, 0, .6), c("#2166AC", "white", "#B2182B"))
 png(file.path(fig_dir, "Fig8B_corr.png"),
     width = 4110, height = 2640, res = 600)
