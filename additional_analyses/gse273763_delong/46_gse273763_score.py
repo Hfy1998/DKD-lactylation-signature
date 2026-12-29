@@ -2,8 +2,10 @@
 # GSE273763 archived re-scoring of the separately deposited quantification
 # matrix C (GSE273763_countsmatrix_controlandDKDkidney.txt.gz on GEO, kept
 # locally as the renamed copy data/GSE273763/GSE273763_countsmatrix.txt.gz;
-# Ensembl-keyed, symbolised by this folder's map_gse273763_symbols.R):
-# an independent check run alongside the paper's primary caliber. The
+# Ensembl-keyed), symbolised by this folder's map_gse273763_symbols.R,
+# which reads a staged copy of the same matrix under the run-time layout
+# (results/aux/4_new_cohort/GSE273763_countsmatrix.txt.gz): an independent
+# check run alongside the paper's primary caliber. The
 # paper (09_validation.R / Table 2 / S18) scores the raw-count matrix M
 # (GSE273763_DKD_GRCH38_forGEO_July2026_v2.txt.gz) as log2(CPM+1) with a
 # DESeq2 median-of-ratios sensitivity; per 09_validation.R (GSE273763
@@ -16,7 +18,7 @@
 # do not depend on this script. Checked 2026-12-28: no 4095 ceiling exists
 # in either matrix (M 7/2,733,444 cells across 7 genes;
 # C 63/1,279,782 across 63 genes; no within-gene piles); M's PDK4 max
-# is exactly 4095 in one sample (next 3560), the clipping that cell
+# is exactly 4095 in one sample (next 3560); clipping that cell
 # shifts the frozen-score AUC 0.669 -> 0.666.
 import gzip
 import os
