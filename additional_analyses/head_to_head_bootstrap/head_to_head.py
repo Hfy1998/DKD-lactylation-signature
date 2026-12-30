@@ -3,8 +3,9 @@
 # Conventions:
 #   - subgroup analyses (early/advanced) use full-cohort z: the whole cohort is z-standardized once, then samples are subset (as in the main pipeline; reproduces 0.963/1.000)
 #   - the GSE104948 platform contexts are platform subsets of the pooled 17-sample matrix: z over all 17 samples first, then split by platform (the Table 2 convention; reproduces 1.000/1.000)
-#   - both the as-trained raw AUC and the auto-oriented AUC (= max(A, 1-A), aligned with pROC direction='auto',
-#     i.e. the Table 2 convention) are reported; contexts with reversed signature direction are flagged
+#   - both the as-trained raw AUC and the auto-oriented AUC (= max(A, 1-A), aligned with pROC direction='auto';
+#     the direction-invariant value that Table 2 reports as a sensitivity analysis where the direction reverses)
+#     are reported; contexts with reversed signature direction are flagged
 #   - the paired bootstrap (signature vs PTGS2) is computed on as-trained AUCs, so the difference reads signature minus PTGS2 without orientation
 #   - single genes oriented by training-cohort rank-AUC; mean-z pairs combined with the same orientation; PTGS2/NFE2L2 frozen logistic mirrors this pipeline
 import numpy as np, pandas as pd, os
@@ -140,7 +141,7 @@ for ctx, coh, subgrp in CONTEXTS:
 bt = pd.DataFrame(bt_rows)
 bt.to_csv(os.path.join(OUTD, "signature_vs_PTGS2_bootstrap.csv"), index=False)
 
-print("\n== Signature reproduction check (AUC_oriented vs Table 2) ==")
+print("\n== Signature reproduction check (AUC_oriented vs direction-invariant reference values) ==")
 chk = res[res.feature == "PDK2/PDK4_signature"][["context", "AUC_as_trained", "AUC_oriented", "Table2", "direction_reversed"]]
 print(chk.to_string(index=False))
 print("\n== AUC matrix (AUC_oriented, Table 2 convention) ==")

@@ -180,7 +180,7 @@ TABLE2 <- c(GSE30528_glom = 0.094, GSE30529_tub = 0.650, GSE142025_allDN = 0.992
             GSE104948_pooled = 1.000, GSE104948_GPL22945_pooledsplit = 1.000,
             GSE104948_GPL24120_pooledsplit = 1.000, GSE273763_log2CPM = 0.669)
 
-rows <- list()
+rows <- list(); full <- list()
 for (nm in names(ctx)) {
   Mx <- ctx[[nm]]$M; yy <- ctx[[nm]]$y
   ov <- if (is.null(ctx[[nm]]$orient)) orient else ctx[[nm]]$orient
@@ -209,6 +209,9 @@ for (nm in names(ctx)) {
       p = a[["p"]],  # untruncated
       Table2 = if (fname == "PDK2/PDK4_signature" && nm %in% names(TABLE2))
                  TABLE2[[nm]] else NA_real_)
+    # unrounded direction-invariant AUC, for the ten-context summary
+    full[[length(full) + 1]] <- data.frame(context = nm, feature = fname,
+                                           auc_or = max(a[["auc"]], 1 - a[["auc"]]))
   }
 }
 s18 <- rbindlist(rows, fill = TRUE)
@@ -217,16 +220,17 @@ fwrite(s18, "results/supplement/TableS18_head_to_head.csv")
 # The ten-context summary uses one row per cohort-context under the Table 2
 # convention; the separately standardized GSE104948 platform rows (sensitivity
 # rows) are tabulated but not averaged, the pooled-split rows enter the mean.
+# Means are computed from the unrounded AUCs.
 in_mean <- function(x) x$context != "GSE96804_train" &
   !(x$context %in% c("GSE104948_GPL22945", "GSE104948_GPL24120"))
-val <- s18[in_mean(s18) & feature == "PDK2/PDK4_signature"]
-frz <- s18[in_mean(s18) & feature == "PTGS2+NFE2L2_frozen"]
-sig_mean <- mean(val$AUC_oriented); sig_min <- min(val$AUC_oriented)
-mz <- s18[in_mean(s18) & feature == "PTGS2+NFE2L2_meanz"]
-cat(sprintf("10-context signature: mean = %.4f, min = %.3f | frozen-fit %.4f | mean-z %.4f | higher than both in %d of %d\n",
-            sig_mean, sig_min, mean(frz$AUC_oriented), mean(mz$AUC_oriented),
-            sum(val$AUC_oriented > frz$AUC_oriented[match(val$context, frz$context)] &
-                  val$AUC_oriented > mz$AUC_oriented[match(val$context, mz$context)]), nrow(val)))
+fl <- rbindlist(full)
+fw <- dcast(fl[in_mean(fl) & feature %in% c("PDK2/PDK4_signature", "PTGS2+NFE2L2_frozen", "PTGS2+NFE2L2_meanz")],
+            context ~ feature, value.var = "auc_or")
+val <- s18[in_mean(s18) & feature == "PDK2/PDK4_signature"]; sig_min <- min(val$AUC_oriented)
+sig_mean <- mean(fw$`PDK2/PDK4_signature`)
+cat(sprintf("10-context signature (unrounded AUCs): mean = %.3f, min = %.3f | frozen-fit %.3f | mean-z %.3f | higher than both in %d of %d\n",
+            mean(fw$`PDK2/PDK4_signature`), sig_min, mean(fw$`PTGS2+NFE2L2_frozen`), mean(fw$`PTGS2+NFE2L2_meanz`),
+            sum(fw$`PDK2/PDK4_signature` > fw$`PTGS2+NFE2L2_frozen` & fw$`PDK2/PDK4_signature` > fw$`PTGS2+NFE2L2_meanz`), nrow(fw)))
 chk <- s18[feature == "PDK2/PDK4_signature" & !is.na(Table2)]
 cat("Table 2 orientation comparison (as-trained main cells):",
     all(chk$AUC_as_trained == chk$Table2), "\n")

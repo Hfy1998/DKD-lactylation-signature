@@ -6,11 +6,13 @@ GSE142025_allDN,27,9,0.992,0.963,1,0.972,1,Table 2
 GSE142025_early,6,9,0.963,0.833,1,0.876,1,Table 2
 GSE142025_advanced,21,9,1,1,1,1,1,Table 2; complete separation expected
 GSE104948_pooled,12,5,1,1,1,1,1,Table 2; complete separation expected
-DN_vs_TN_GPL22945,7,3,1,1,1,1,1,Table 2 platform row (z within comparison subset)
-DN_vs_LD_GPL22945,7,18,1,1,1,1,1,Table 2 platform row (z within comparison subset)
-DN_vs_TN_GPL24120,5,2,0.6,0.2,1,0.063,1,Table 2 platform row (z within comparison subset)
-DN_vs_LD_GPL24120,5,3,1,1,1,1,1,Table 2 platform row (z within comparison subset)
-DN_vs_HT_GPL24120,5,15,0.68,0.427,0.893,0.44,0.92,Table 2 platform row (z within comparison subset)
+GSE104948_GPL22945_pooledsplit,7,3,1,1,1,1,1,"Table 2 platform row (pooled 17-sample z, split by platform); complete separation expected"
+GSE104948_GPL24120_pooledsplit,5,2,1,1,1,1,1,"Table 2 platform row (pooled 17-sample z, split by platform); complete separation expected"
+DN_vs_TN_GPL22945,7,3,1,1,1,1,1,Table S10/S28 platform row (z within comparison subset)
+DN_vs_LD_GPL22945,7,18,1,1,1,1,1,Table S10/S28 platform row (z within comparison subset)
+DN_vs_TN_GPL24120,5,2,0.6,0.2,1,0.063,1,Table S10/S28 platform row (z within comparison subset)
+DN_vs_LD_GPL24120,5,3,1,1,1,1,1,Table S10/S28 platform row (z within comparison subset)
+DN_vs_HT_GPL24120,5,15,0.68,0.427,0.893,0.44,0.92,Table S10/S28 platform row (z within comparison subset)
 DN_vs_LD_pooled,12,21,1,1,1,1,1,"Table S10; per-platform z, pooled"
 DN_vs_HT_GPL24120_subsetz,5,15,0.68,0.427,0.893,0.44,0.92,Table S10 ESM_13 row; z within comparison subset
 GSE273763_FFPE,50,13,0.669,0.54,0.794,0.538,0.801,Table 2

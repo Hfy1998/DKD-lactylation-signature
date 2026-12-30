@@ -90,9 +90,19 @@ for (plat in c("GPL22945", "GPL24120")) {
   sc_plat[[plat]] <- sig_of(e)          # per-platform z over the full platform (pooled-LD convention)
   grp_plat[[plat]] <- g$grp
 }
+# Table 2 platform rows: the pooled 17-sample scores (one z-standardization) split by platform
+kk <- which(k6); s_pool <- sig_of(e10[, kk, drop = FALSE])
+for (plat in c("GPL22945", "GPL24120")) {
+  g <- grp_from_title(plat)
+  in_pool <- kk[match(g$gsm[g$gsm %in% colnames(e10)], colnames(e10)[kk])]
+  add(ci_row(paste0("GSE104948_", plat, "_pooledsplit"), as.integer(p10$group[in_pool] == "DN"),
+             s_pool[match(in_pool, kk)],
+             "Table 2 platform row (pooled 17-sample z, split by platform); complete separation expected"))
+}
 ix <- function(plat, gps) unlist(lapply(gps, function(gp) which(grp_plat[[plat]] == gp)))
-# per-platform DN_vs_X rows use the subset-z convention of Table 2 / ESM_13
-# (z standardized within the comparison subset), so the point estimates
+# per-platform DN_vs_X rows (Table S10) use within-subset z-standardization
+# (the separately standardized platform convention tabulated in Table S28;
+# the Table 2 platform rows are pooled-split), so the point estimates
 # reproduce the shipped 1.000 / 0.600 / 0.680 exactly
 for (plat in c("GPL22945", "GPL24120")) {
   for (cmp in list(c("DN_vs_TN", "DN", "TN"), c("DN_vs_LD", "DN", "LD_"), c("DN_vs_HT", "DN", "HT"))) {
@@ -100,7 +110,7 @@ for (plat in c("GPL22945", "GPL24120")) {
     yy <- as.integer(grp_plat[[plat]][ii] == cmp[2])
     if (length(unique(yy)) == 2) {
       add(ci_row(paste0(cmp[1], "_", plat), yy, sig_of(e_plat[[plat]][, ii, drop = FALSE]),
-                 "Table 2 platform row (z within comparison subset)"))
+                 "Table S10/S28 platform row (z within comparison subset)"))
     }
   }
 }
