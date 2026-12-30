@@ -9,6 +9,11 @@
 # data/GSE96804_expr_symbol.rds, data/GSE30528-*, GSE142025_*,
 # GSE104948_*, results/hub_genes.txt, results/frozen/final_model_coefficients.csv).
 # Output: results/aux/train_z_sensitivity_rna.csv
+# AUC columns follow the Table 2 convention: as trained (lower score = case; pROC
+# direction = "<", controls scored higher than cases), so the direction-reversed
+# GSE30528 glomerular row reads 0.094
+# rather than the auto-oriented 0.906; the auto-oriented (direction-invariant)
+# values are kept in the *_oriented columns.
 suppressWarnings(suppressMessages({ library(data.table); library(pROC) }))
 
 hub <- readLines("results/hub_genes.txt")
@@ -34,16 +39,22 @@ score_trainz <- function(e) {
   as.vector(t(Z) %*% bhf[hg] + bhf[["(Intercept)"]])
 }
 
+auc_as_trained <- function(y, s) as.numeric(auc(roc(y, s, levels = c(0, 1), direction = "<", quiet = TRUE)))
+auc_oriented   <- function(y, s) as.numeric(auc(roc(y, s, quiet = TRUE)))
+
 res <- list(); i <- 0
 add_row <- function(cohort, y, s_w, s_t, note) {
   i <<- i + 1
+  a_w <- auc_as_trained(y, s_w); a_t <- auc_as_trained(y, s_t)
   res[[i]] <<- data.frame(
     cohort = cohort,
     n_case = sum(y == 1), n_ctrl = sum(y == 0),
-    AUC_within_cohort_z = round(as.numeric(auc(roc(y, s_w, quiet = TRUE))), 3),
-    AUC_training_z = round(as.numeric(auc(roc(y, s_t, quiet = TRUE))), 3),
-    delta = round(as.numeric(auc(roc(y, s_t, quiet = TRUE))) -
-                  as.numeric(auc(roc(y, s_w, quiet = TRUE))), 3),
+    AUC_within_cohort_z = round(a_w, 3),
+    AUC_training_z = round(a_t, 3),
+    delta = round(a_t - a_w, 3),
+    direction_reversed = (a_w < 0.5),
+    AUC_within_cohort_z_oriented = round(auc_oriented(y, s_w), 3),
+    AUC_training_z_oriented = round(auc_oriented(y, s_t), 3),
     note = note, stringsAsFactors = FALSE)
 }
 

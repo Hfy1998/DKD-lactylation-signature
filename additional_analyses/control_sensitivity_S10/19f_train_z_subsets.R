@@ -4,6 +4,8 @@
 # platform-stratified rows, so the training-z column covers every external
 # Table 2 row. Frozen canonical coefficients; anchors from 19e.
 # Run from the project root. Output: results/aux/train_z_subsets.csv
+# AUC as trained (pROC direction = "<", the Table 2 convention); none of these
+# subsets reverses the score direction, so the values equal the auto-oriented ones.
 suppressWarnings(suppressMessages({ library(data.table); library(pROC) }))
 
 hub <- readLines("results/hub_genes.txt")
@@ -23,7 +25,7 @@ sig_trainz <- function(e) {
 }
 row1 <- function(label, y, e) {
   y <- as.integer(y); s <- sig_trainz(e)
-  r1 <- roc(y, s, quiet = TRUE)
+  r1 <- roc(y, s, levels = c(0, 1), direction = "<", quiet = TRUE)
   data.frame(context = label, n_case = sum(y == 1), n_ctrl = sum(y == 0),
              AUC_training_z = round(as.numeric(auc(r1)), 3), stringsAsFactors = FALSE)
 }

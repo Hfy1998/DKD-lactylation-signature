@@ -1,8 +1,12 @@
 # step1_extract.R ----
-# run with cwd = project root; relative paths only
+# run with cwd = project root (inputs are project-relative paths). Outputs go to
+# additional_analyses/2_cross_deconv/ relative to the working directory, i.e. this
+# script's own directory in the archive layout, which is where step2_deconv.py and
+# step3_secondary.py read them (and where the frozen outputs ship in the code archive)
 suppressWarnings(suppressMessages({ library(Seurat); library(Matrix) }))
 set.seed(42)
-OUT <- "results/aux/2_cross_deconv"
+OUT <- "additional_analyses/2_cross_deconv"
+dir.create(OUT, showWarnings = FALSE, recursive = TRUE)
 
 merged <- readRDS("results/aux/GSE131882_seurat_annotated.rds")
 ct <- as.character(merged$celltype); gp <- as.character(merged$group)

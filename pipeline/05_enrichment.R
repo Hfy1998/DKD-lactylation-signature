@@ -1,5 +1,6 @@
 # 05_enrichment.R ----
-# GO BP / Reactome over-representation and Reactome GSEA on the training DEGs,
+# GO BP / Reactome over-representation on the training DEGs (universe = all limma genes),
+# Reactome GSEA on the full ranked gene list (all genes with a limma t statistic, ranked by t),
 # plus per-WGCNA-module GO BP enrichment (supplementary table S19).
 # Outputs: results/enrich_GO_BP.csv, results/enrich_Reactome.csv,
 #          results/gsea_Reactome.csv,

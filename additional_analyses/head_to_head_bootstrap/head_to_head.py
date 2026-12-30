@@ -6,7 +6,11 @@
 #   - both the as-trained raw AUC and the auto-oriented AUC (= max(A, 1-A), aligned with pROC direction='auto';
 #     the direction-invariant value that Table 2 reports as a sensitivity analysis where the direction reverses)
 #     are reported; contexts with reversed signature direction are flagged
+#   - the Table2 column carries the main Table 2 value of the signature, i.e. the as-trained AUC
+#     (GSE30528 glomeruli is tabulated as 0.094 with 0.906 as the direction-invariant sensitivity analysis)
 #   - the paired bootstrap (signature vs PTGS2) is computed on as-trained AUCs, so the difference reads signature minus PTGS2 without orientation
+#   - resamples with fewer than two cases or fewer than two controls are skipped; the number of resamples
+#     that entered each interval is reported as B_valid (B = 2000 nominal)
 #   - single genes oriented by training-cohort rank-AUC; mean-z pairs combined with the same orientation; PTGS2/NFE2L2 frozen logistic mirrors this pipeline
 import numpy as np, pandas as pd, os
 from scipy.stats import mannwhitneyu
@@ -62,7 +66,7 @@ CONTEXTS = [
     ("GSE104948_GPL22945",    "GSE104948_pooled", "PLATFORM:GSE104948_A"),
     ("GSE104948_GPL24120",    "GSE104948_pooled", "PLATFORM:GSE104948_B"),
 ]
-TABLE2 = {"GSE30528_glom": 0.906, "GSE30529_tub": 0.650, "GSE142025_allDN": 0.992,
+TABLE2 = {"GSE30528_glom": 0.094, "GSE30529_tub": 0.650, "GSE142025_allDN": 0.992,
           "GSE142025_early": 0.963, "GSE142025_advanced": 1.000, "GSE104948_pooled": 1.000,
           "GSE104948_GPL22945": 1.000, "GSE104948_GPL24120": 1.000}
 
@@ -124,11 +128,12 @@ for ctx, coh, subgrp in CONTEXTS:
     def as_trained_auc(x):
         a, _ = auc_raw(x, is_dn); return a
     a1, a2 = as_trained_auc(s1), as_trained_auc(s2)
-    idx = np.arange(len(s1)); diffs = []
+    idx = np.arange(len(s1)); diffs = []; n_skip = 0
     for _ in range(2000):
         b = rng.choice(idx, size=len(idx), replace=True)
         bd = is_dn[b]
         if bd.sum() < 2 or (~bd).sum() < 2:
+            n_skip += 1
             continue
         ab = mannwhitneyu(s1[b][bd], s1[b][~bd]).statistic / (bd.sum() * (~bd).sum())
         cd = mannwhitneyu(s2[b][bd], s2[b][~bd]).statistic / (bd.sum() * (~bd).sum())
@@ -137,18 +142,19 @@ for ctx, coh, subgrp in CONTEXTS:
     p_two = 2 * min(np.mean(np.array(diffs) <= 0), np.mean(np.array(diffs) >= 0))
     bt_rows.append(dict(context=ctx, AUC_signature=round(a1, 3), AUC_PTGS2=round(a2, 3),
                         diff=round(a1 - a2, 3), boot_lo=round(lo, 3), boot_hi=round(hi, 3),
-                        p_boot=round(min(p_two, 1.0), 4)))
+                        p_boot=round(min(p_two, 1.0), 4), B_valid=len(diffs), B_skipped=n_skip))
 bt = pd.DataFrame(bt_rows)
 bt.to_csv(os.path.join(OUTD, "signature_vs_PTGS2_bootstrap.csv"), index=False)
 
-print("\n== Signature reproduction check (AUC_oriented vs direction-invariant reference values) ==")
+print("\n== Signature reproduction check (AUC_as_trained vs the Table 2 main values) ==")
 chk = res[res.feature == "PDK2/PDK4_signature"][["context", "AUC_as_trained", "AUC_oriented", "Table2", "direction_reversed"]]
 print(chk.to_string(index=False))
-print("\n== AUC matrix (AUC_oriented, Table 2 convention) ==")
+assert all(abs(r.AUC_as_trained - r.Table2) < 5e-4 for r in chk.itertuples() if not np.isnan(r.Table2)), "Table 2 reference mismatch"
+print("\n== AUC matrix (AUC_oriented) ==")
 print(res.pivot_table(index="feature", columns="context", values="AUC_oriented").round(3).to_string())
 print("\n== Direction-reversal flags (contexts x features with as-trained AUC < 0.5) ==")
 rev = res[res.direction_reversed][["context", "feature", "AUC_as_trained"]]
 print(rev.to_string(index=False) if len(rev) else "(none)")
-print("\n== Signature vs PTGS2 paired bootstrap (B = 2000) ==")
+print("\n== Signature vs PTGS2 paired bootstrap (B = 2000 nominal; B_valid = resamples entering the interval) ==")
 print(bt.to_string(index=False))
 print("\nHEADTOHEAD_DONE")
