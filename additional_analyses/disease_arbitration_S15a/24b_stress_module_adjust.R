@@ -30,12 +30,19 @@ stress_of <- function(e) { # mean z of present module genes (z within cohort)
   z <- zrows(as.matrix(e[g, , drop = FALSE]))
   as.numeric(colMeans(z))
 }
+# ppcor semantics (as in 24_disease_arbitration.R): x, y and the covariates are
+# ranked, the ranks of x and y are regressed on the covariate ranks, and the
+# Pearson correlation of the residual vectors is the partial Spearman rho; its
+# two-sided P value uses the t approximation with df = n - k - 2.
 partial_spearman <- function(x, y, ...) {
   rk <- rank; d2 <- data.frame(x = rk(x), y = rk(y), ...)
+  k <- length(list(...))
   r1 <- residuals(lm(x ~ ., d2[, setdiff(names(d2), "y"), drop = FALSE]))
   r2 <- residuals(lm(y ~ ., d2[, setdiff(names(d2), "x"), drop = FALSE]))
-  cor(r1, r2, method = "spearman")
+  rho <- cor(r1, r2, method = "pearson"); dfs <- length(x) - k - 2
+  list(rho = rho, p = 2 * pt(-abs(rho * sqrt(dfs / (1 - rho^2))), dfs), df = dfs)
 }
+PN <- "; P from t approximation, df = %d"
 
 out <- list(); i <- 0
 add <- function(df) { i <<- i + 1; out[[i]] <<- df }
@@ -84,18 +91,18 @@ g1p <- suppressWarnings(cor.test(sc_tr, y_tr, method = "spearman")$p.value)
 g2 <- partial_spearman(sc_tr, y_tr, stress = rank(st_tr))
 add(data.frame(cohort = "GSE96804_train", analysis = "signature_group_rho",
                raw = round(g1, 3), raw_p = signif(g1p, 3),
-               adjusted = round(g2, 3), adjusted_p = NA,
-               n = 61, note = paste0("Spearman with group; stress genes: ", g_tr), stringsAsFactors = FALSE))
+               adjusted = round(g2$rho, 3), adjusted_p = signif(g2$p, 3),
+               n = 61, note = paste0("Spearman with group; stress genes: ", g_tr, sprintf(PN, g2$df)), stringsAsFactors = FALSE))
 r2a <- suppressWarnings(cor(p2_tr, mac_tr, method = "spearman"))
 r2b <- partial_spearman(p2_tr, mac_tr, stress = rank(st_tr))
 add(data.frame(cohort = "GSE96804_train", analysis = "PDK2_macro_rho",
-               raw = round(r2a, 3), raw_p = NA, adjusted = round(r2b, 3), adjusted_p = NA,
-               n = 61, note = "partial Spearman controlling stress score", stringsAsFactors = FALSE))
+               raw = round(r2a, 3), raw_p = NA, adjusted = round(r2b$rho, 3), adjusted_p = signif(r2b$p, 3),
+               n = 61, note = paste0("partial Spearman controlling stress score", sprintf(PN, r2b$df)), stringsAsFactors = FALSE))
 r4a <- suppressWarnings(cor(p4_tr, mac_tr, method = "spearman"))
 r4b <- partial_spearman(p4_tr, mac_tr, stress = rank(st_tr))
 add(data.frame(cohort = "GSE96804_train", analysis = "PDK4_macro_rho",
-               raw = round(r4a, 3), raw_p = NA, adjusted = round(r4b, 3), adjusted_p = NA,
-               n = 61, note = "partial Spearman controlling stress score", stringsAsFactors = FALSE))
+               raw = round(r4a, 3), raw_p = NA, adjusted = round(r4b$rho, 3), adjusted_p = signif(r4b$p, 3),
+               n = 61, note = paste0("partial Spearman controlling stress score", sprintf(PN, r4b$df)), stringsAsFactors = FALSE))
 
 # ---------- GSE142025 ----------
 e14 <- readRDS("data/GSE142025_expr.rds")
@@ -119,18 +126,18 @@ h1p <- suppressWarnings(cor.test(sc14, y14, method = "spearman")$p.value)
 h2 <- partial_spearman(sc14, y14, stress = rank(st14))
 add(data.frame(cohort = "GSE142025", analysis = "signature_group_rho",
                raw = round(h1, 3), raw_p = signif(h1p, 3),
-               adjusted = round(h2, 3), adjusted_p = NA,
-               n = sum(k3), note = paste0("Spearman with group; stress genes: ", g14g), stringsAsFactors = FALSE))
+               adjusted = round(h2$rho, 3), adjusted_p = signif(h2$p, 3),
+               n = sum(k3), note = paste0("Spearman with group; stress genes: ", g14g, sprintf(PN, h2$df)), stringsAsFactors = FALSE))
 q2a <- suppressWarnings(cor(p214, mac14, method = "spearman"))
 q2b <- partial_spearman(p214, mac14, stress = rank(st14))
 add(data.frame(cohort = "GSE142025", analysis = "PDK2_macro_rho",
-               raw = round(q2a, 3), raw_p = NA, adjusted = round(q2b, 3), adjusted_p = NA,
-               n = sum(k3), note = "partial Spearman controlling stress score", stringsAsFactors = FALSE))
+               raw = round(q2a, 3), raw_p = NA, adjusted = round(q2b$rho, 3), adjusted_p = signif(q2b$p, 3),
+               n = sum(k3), note = paste0("partial Spearman controlling stress score", sprintf(PN, q2b$df)), stringsAsFactors = FALSE))
 q4a <- suppressWarnings(cor(p414, mac14, method = "spearman"))
 q4b <- partial_spearman(p414, mac14, stress = rank(st14))
 add(data.frame(cohort = "GSE142025", analysis = "PDK4_macro_rho",
-               raw = round(q4a, 3), raw_p = NA, adjusted = round(q4b, 3), adjusted_p = NA,
-               n = sum(k3), note = "partial Spearman controlling stress score", stringsAsFactors = FALSE))
+               raw = round(q4a, 3), raw_p = NA, adjusted = round(q4b$rho, 3), adjusted_p = signif(q4b$p, 3),
+               n = sum(k3), note = paste0("partial Spearman controlling stress score", sprintf(PN, q4b$df)), stringsAsFactors = FALSE))
 
 res <- rbindlist(out, fill = TRUE)
 fwrite(res, "results/aux/stress_adjusted.csv")

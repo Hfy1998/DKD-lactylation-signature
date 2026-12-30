@@ -3,7 +3,7 @@ GSE96804_train,41,20,1,1,1,1,1,Table 2; complete separation expected
 GSE30528_glomeruli,9,13,0.094,0,0.265,0,0.239,Table 2
 GSE30529_tubules,10,12,0.65,0.35,0.9,0.355,0.945,Table 2
 GSE142025_allDN,27,9,0.992,0.963,1,0.972,1,Table 2
-GSE142025_early,6,9,0.889,0.667,1,0.7,1,Table 2
+GSE142025_early,6,9,0.963,0.833,1,0.876,1,Table 2
 GSE142025_advanced,21,9,1,1,1,1,1,Table 2; complete separation expected
 GSE104948_pooled,12,5,1,1,1,1,1,Table 2; complete separation expected
 DN_vs_TN_GPL22945,7,3,1,1,1,1,1,Table 2 platform row (z within comparison subset)

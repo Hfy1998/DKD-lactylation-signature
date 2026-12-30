@@ -416,10 +416,14 @@ colnames(e14) <- p14$gsm[match(sub("_.*$", "", colnames(e14)), p14$gsm)]
 rownames(e14) <- toupper(rownames(e14))
 k3 <- p14$group %in% c("Advanced_DN", "Early_DN", "Control")
 k4 <- p14$group %in% c("Early_DN", "Control")
+# GSE142025 is z-standardized once over all 36 samples; the early-DN curve is
+# the row subset of these full-cohort scores (the Table 2 convention)
+s14_all <- scf(e14[, k3, drop = FALSE])
 roc_list[["GSE142025 (all DN)"]] <- roc(as.integer(p14$group[k3] != "Control"),
-                                        scf(e14[, k3, drop = FALSE]), quiet = TRUE)
+                                        s14_all, quiet = TRUE)
 roc_list[["GSE142025 (early)"]] <- roc(as.integer(p14$group[k4] == "Early_DN"),
-                                       scf(e14[, k4, drop = FALSE]), quiet = TRUE)
+                                       s14_all[k4[k3]], quiet = TRUE)
+stopifnot(abs(round(as.numeric(auc(roc_list[["GSE142025 (early)"]])), 3) - 0.963) < 0.0015)
 e10 <- readRDS("data/GSE104948_expr_symbol.rds")
 p10 <- read.csv("data/GSE104948_pheno.csv", stringsAsFactors = FALSE)
 roc_list[["GSE104948"]] <- roc(as.integer(p10$group == "DN"), scf(e10), quiet = TRUE)

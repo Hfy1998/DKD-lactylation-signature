@@ -11,9 +11,9 @@ score_vs_tub_GSE96804_DNonly,-0.383,,,41,,0.01393,
 score_vs_fib_GSE96804_DNonly,0.472,,,41,,0.002063,
 score_vs_tub_GSE142025,-0.543,,,36,,0.0006139,
 score_vs_fib_GSE142025,0.74,,,36,,1.011e-06,
-PDK2mac_minus_PDK4mac_GSE142025,-0.504,-0.85,-0.154,36,10000,0.0028,"bootstrap, two-sided"
+PDK2mac_minus_PDK4mac_GSE142025,-0.5037,-0.85,-0.154,36,10000,0.0028,"bootstrap, two-sided"
 PDK2mac_controlsub_GSE142025,-0.517,-0.947,0.217,9,10000,,bootstrap 95% CI
-PDK2mac_partial_GSE142025,-0.524,,,36,,,raw=-0.844; adjusted for tubule and fibrosis
+PDK2mac_partial_GSE142025,-0.5036,,,36,,0.002395,"raw=-0.844; adjusted for tubule and fibrosis proxies; P from t approximation, df = 32"
 PDK2mac_minus_PDK4mac_GSE142025_DKDonly,-0.64,-1.084,-0.131,27,10000,0.015,"DKD-only paired bootstrap, B = 10000"
 score_vs_tub_GSE273763,-0.245,,,63,,0.05314,"FFPE matrix M, log2CPM caliber; Spearman exact = FALSE"
 score_vs_fib_GSE273763,0.261,,,63,,0.03845,"FFPE matrix M, log2CPM caliber; Spearman exact = FALSE"

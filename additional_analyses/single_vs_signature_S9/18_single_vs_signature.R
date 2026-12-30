@@ -18,8 +18,11 @@ med  <- function(e, g, yy) { m <- as.matrix(e[g, , drop = FALSE])
   c(median(m[1, yy == 1]), median(m[1, yy == 0])) }
 
 row_out <- list(); i <- 0
-addrow <- function(label, e, yy, n_case, n_ctrl) {
-  s <- sig(e); p4 <- one(e, "PDK4"); p2 <- one(e, "PDK2")
+addrow <- function(label, e, yy, n_case, n_ctrl, s_full = NULL) {
+  # s_full: the signature score precomputed on the full-cohort z (subset rows
+  # of which are taken here); when NULL the score is computed within e
+  s <- if (is.null(s_full)) sig(e) else s_full
+  p4 <- one(e, "PDK4"); p2 <- one(e, "PDK2")
   m4v <- med(e, "PDK4", yy); m2v <- med(e, "PDK2", yy)
   # orient every score to "cases high" by the observed medians, then build all
   # three roc objects with one fixed direction = "<" (no auto-flip, no DeLong
@@ -62,9 +65,12 @@ rownames(e14) <- toupper(rownames(e14))
 k3 <- p14$group %in% c("Advanced_DN", "Early_DN", "Control"
 )
 k4 <- p14$group %in% c("Early_DN", "Control"); k5 <- p14$group %in% c("Advanced_DN", "Control")
+# All 36 samples are scored once on full-cohort z; stage subgroups are row
+# subsets of that score (single-gene vectors are rank-based and unchanged).
+s14_all <- sig(e14[, k3, drop = FALSE])
 addrow("GSE142025_all", e14[, k3, drop = FALSE], as.integer(p14$group[k3] != "Control"), sum(p14$group[k3] != "Control"), sum(p14$group[k3] == "Control"))
-addrow("GSE142025_early", e14[, k4, drop = FALSE], as.integer(p14$group[k4] == "Early_DN"), sum(p14$group[k4] == "Early_DN"), sum(p14$group[k4] == "Control"))
-addrow("GSE142025_advanced", e14[, k5, drop = FALSE], as.integer(p14$group[k5] == "Advanced_DN"), sum(p14$group[k5] == "Advanced_DN"), sum(p14$group[k5] == "Control"))
+addrow("GSE142025_early", e14[, k4, drop = FALSE], as.integer(p14$group[k4] == "Early_DN"), sum(p14$group[k4] == "Early_DN"), sum(p14$group[k4] == "Control"), s_full = s14_all[k4[k3]])
+addrow("GSE142025_advanced", e14[, k5, drop = FALSE], as.integer(p14$group[k5] == "Advanced_DN"), sum(p14$group[k5] == "Advanced_DN"), sum(p14$group[k5] == "Control"), s_full = s14_all[k5[k3]])
 e10 <- readRDS("data/GSE104948_expr_symbol.rds")
 p10 <- read.csv("data/GSE104948_pheno.csv", stringsAsFactors = FALSE)
 k6 <- p10$group %in% c("DN", "Control")
@@ -89,35 +95,34 @@ file.copy("results/aux/single_vs_signature.csv",
           "results/supplement/TableS9_single_vs_signature.csv", overwrite = TRUE)
 print(m2)
 
-# Exact binomial CIs for Table S29
-youd <- fread("results/aux/within_cohort_youden.csv")
-ci_row <- function(tab) {
-  y <- as.integer(train_ph$group == "DN"); s <- sig(train_expr)
-  r <- roc(y, s, quiet = TRUE); ci <- coords(r, "best", ret = c("sensitivity", "specificity"), best.method = "youden")
-  data.frame(sens_lo = binom.test(round(ci$sensitivity * sum(y)), sum(y))$conf.int[1],
-             sens_hi = binom.test(round(ci$sensitivity * sum(y)), sum(y))$conf.int[2],
-             spec_lo = binom.test(round(ci$specificity * sum(1 - y)), sum(1 - y))$conf.int[1],
-             spec_hi = binom.test(round(ci$specificity * sum(1 - y)), sum(1 - y))$conf.int[2])
-}
+# Exact binomial CIs for Table S29: the Youden-optimal cutoff and its
+# sensitivity/specificity are re-derived here from the same scores as the
+# Table S9 AUCs (the GSE142025 stage rows use the full-cohort z-standardized
+# scores, as in Table 2), so the point estimates and CIs always agree.
+youd <- data.frame(cohort = c("GSE96804_train", "GSE30528", "GSE30529", "GSE142025_all",
+                              "GSE142025_early", "GSE142025_advanced", "GSE104948"),
+                   stringsAsFactors = FALSE)
 out <- list()
 for (j in seq_len(nrow(youd))) {
   lab <- youd$cohort[j]
-  if (lab == "GSE96804_train") { yy <- as.integer(train_ph$group == "DN"); e <- train_expr; nc <- sum(yy); nk <- sum(1 - yy) }
+  if (lab == "GSE96804_train") { yy <- as.integer(train_ph$group == "DN"); e <- train_expr; nc <- sum(yy); nk <- sum(1 - yy); s <- sig(e) }
   else if (lab %in% c("GSE30528", "GSE30529")) {
     e <- readRDS(paste0("data/", lab, "_expr_symbol.rds"))
     p <- read.csv(paste0("data/", lab, "_pheno.csv"), stringsAsFactors = FALSE)
     keep <- p$group %in% c("DKD", "Control"); e <- e[, keep, drop = FALSE]
-    yy <- as.integer(p$group[keep] == "DKD"); nc <- sum(yy); nk <- sum(1 - yy)
-  } else if (lab == "GSE142025_all") { yy <- as.integer(p14$group[k3] != "Control"); e <- e14[, k3, drop = FALSE]; nc <- sum(yy); nk <- sum(1 - yy) }
-  else if (lab == "GSE142025_early") { yy <- as.integer(p14$group[k4] == "Early_DN"); e <- e14[, k4, drop = FALSE]; nc <- sum(yy); nk <- sum(1 - yy) }
-  else { yy <- as.integer(p10$group[k6] == "DN"); e <- e10[, k6, drop = FALSE]; nc <- sum(yy); nk <- sum(1 - yy) }
-  r <- roc(yy, sig(e), quiet = TRUE)
-  ci <- coords(r, "best", ret = c("sensitivity", "specificity"), best.method = "youden")
-  ns <- round(ci$sensitivity * nc); nn <- round((1 - ci$specificity) * nk)
+    yy <- as.integer(p$group[keep] == "DKD"); nc <- sum(yy); nk <- sum(1 - yy); s <- sig(e)
+  } else if (lab == "GSE142025_all") { yy <- as.integer(p14$group[k3] != "Control"); e <- e14[, k3, drop = FALSE]; nc <- sum(yy); nk <- sum(1 - yy); s <- s14_all }
+  else if (lab == "GSE142025_early") { yy <- as.integer(p14$group[k4] == "Early_DN"); e <- e14[, k4, drop = FALSE]; nc <- sum(yy); nk <- sum(1 - yy); s <- s14_all[k4[k3]] }
+  else if (lab == "GSE142025_advanced") { yy <- as.integer(p14$group[k5] == "Advanced_DN"); e <- e14[, k5, drop = FALSE]; nc <- sum(yy); nk <- sum(1 - yy); s <- s14_all[k5[k3]] }
+  else { yy <- as.integer(p10$group[k6] == "DN"); e <- e10[, k6, drop = FALSE]; nc <- sum(yy); nk <- sum(1 - yy); s <- sig(e) }
+  r <- roc(yy, s, quiet = TRUE)
+  ci <- coords(r, "best", ret = c("threshold", "sensitivity", "specificity"), best.method = "youden")
+  ns <- round(ci$sensitivity * nc)
   bs <- binom.test(ns, nc); bn <- binom.test(round(ci$specificity * nk), nk)
-  out[[j]] <- data.frame(cohort = lab, sens = youd$sensitivity[j],
+  out[[j]] <- data.frame(cohort = lab, cutoff = unname(ci$threshold),
+    sens = unname(ci$sensitivity),
     sens_CI = sprintf("%.2f-%.2f", bs$conf.int[1], bs$conf.int[2]),
-    spec = youd$specificity[j],
+    spec = unname(ci$specificity),
     spec_CI = sprintf("%.2f-%.2f", bn$conf.int[1], bn$conf.int[2]))
 }
 m4 <- rbindlist(out)

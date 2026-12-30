@@ -1,9 +1,10 @@
 # head_to_head.py ----
 # Head-to-head comparison: ref52 (PTGS2/NFE2L2) vs this signature, same cohorts and same preprocessing.
 # Conventions:
-#   - subgroup analyses (early/advanced) use within-subset z (as in the main pipeline; reproduces 0.889/1.000)
+#   - subgroup analyses (early/advanced) use full-cohort z: the whole cohort is z-standardized once, then samples are subset (as in the main pipeline; reproduces 0.963/1.000)
 #   - both the as-trained raw AUC and the auto-oriented AUC (= max(A, 1-A), aligned with pROC direction='auto',
 #     i.e. the Table 2 convention) are reported; contexts with reversed signature direction are flagged
+#   - the paired bootstrap (signature vs PTGS2) is computed on as-trained AUCs, so the difference reads signature minus PTGS2 without orientation
 #   - single genes oriented by training-cohort rank-AUC; mean-z pairs combined with the same orientation; PTGS2/NFE2L2 frozen logistic mirrors this pipeline
 import numpy as np, pandas as pd, os
 from scipy.stats import mannwhitneyu
@@ -60,7 +61,7 @@ CONTEXTS = [
     ("GSE104948_GPL24120",    "GSE104948_B",      None),
 ]
 TABLE2 = {"GSE30528_glom": 0.906, "GSE30529_tub": 0.650, "GSE142025_allDN": 0.992,
-          "GSE142025_early": 0.889, "GSE142025_advanced": 1.000, "GSE104948_pooled": 1.000,
+          "GSE142025_early": 0.963, "GSE142025_advanced": 1.000, "GSE104948_pooled": 1.000,
           "GSE104948_GPL22945": 1.000, "GSE104948_GPL24120": 0.600}
 
 cache = {}; rows = []
@@ -68,13 +69,9 @@ for ctx, coh, subgrp in CONTEXTS:
     if coh not in cache:
         e, ph = load(coh); cache[coh] = (zmat(e.loc[GENES]), ph)
     Z, ph = cache[coh]
-    if subgrp:  # within-subset z (main-pipeline convention): subset samples first, then z
+    if subgrp:  # full-cohort z (main-pipeline convention): z over the whole cohort first, then subset samples
         keep = ((ph["group"] == subgrp) | (ph["group"] == "Control")).values
-        sub = pd.read_csv(os.path.join(BASE, f"bulk_{coh}_subset.csv")).set_index("gene")
-        sub = sub[~sub.index.duplicated(keep="first")]
-        php = pd.read_csv(os.path.join(BASE, f"bulk_{coh}_pheno.csv")).set_index("colname").loc[:, ["sample", "group"]]
-        sub = sub[php.index]
-        Z = zmat(sub.loc[GENES].loc[:, keep]); ph = php[keep]
+        Z = Z.loc[:, keep]; ph = ph[keep]
     is_dn = (ph["group"] != "Control").values.astype(bool)
     feats = {
         "PDK2":              orient["PDK2"] * Z.loc["PDK2"],
@@ -94,7 +91,11 @@ for ctx, coh, subgrp in CONTEXTS:
 res = pd.DataFrame(rows)
 res.to_csv(os.path.join(OUTD, "head_to_head_auc.csv"), index=False)
 
-# ---- Paired bootstrap: signature vs PTGS2 (strongest ref52 feature), B = 2000, oriented convention ----
+# ---- Paired bootstrap: signature vs PTGS2 (strongest ref52 feature), B = 2000, as-trained convention ----
+# Both scores are evaluated in the training direction without orientation
+# (a reversed context keeps its as-trained AUC below 0.5), so the difference
+# always reads "signature minus PTGS2" on the same scale. The direction-
+# invariant values remain available in head_to_head_auc.csv (AUC_oriented).
 rng = np.random.default_rng(42)
 bt_rows = []
 for ctx, coh, subgrp in CONTEXTS:
@@ -103,19 +104,15 @@ for ctx, coh, subgrp in CONTEXTS:
     if coh not in cache:
         continue
     Z, ph = cache[coh]
-    if subgrp:
+    if subgrp:  # full-cohort z (main-pipeline convention): z over the whole cohort first, then subset samples
         keep = ((ph["group"] == subgrp) | (ph["group"] == "Control")).values
-        sub = pd.read_csv(os.path.join(BASE, f"bulk_{coh}_subset.csv")).set_index("gene")
-        sub = sub[~sub.index.duplicated(keep="first")]
-        php = pd.read_csv(os.path.join(BASE, f"bulk_{coh}_pheno.csv")).set_index("colname").loc[:, ["sample", "group"]]
-        sub = sub[php.index]
-        Z = zmat(sub.loc[GENES].loc[:, keep]); ph = php[keep]
+        Z = Z.loc[:, keep]; ph = ph[keep]
     is_dn = (ph["group"] != "Control").values.astype(bool)
     s1 = (BETA["intercept"] + BETA["PDK2"] * Z.loc["PDK2"] + BETA["PDK4"] * Z.loc["PDK4"]).values
     s2 = (orient["PTGS2"] * Z.loc["PTGS2"]).values
-    def or_auc(x):
-        a, _ = auc_raw(x, is_dn); return max(a, 1 - a)
-    a1, a2 = or_auc(s1), or_auc(s2)
+    def as_trained_auc(x):
+        a, _ = auc_raw(x, is_dn); return a
+    a1, a2 = as_trained_auc(s1), as_trained_auc(s2)
     idx = np.arange(len(s1)); diffs = []
     for _ in range(2000):
         b = rng.choice(idx, size=len(idx), replace=True)
@@ -124,7 +121,7 @@ for ctx, coh, subgrp in CONTEXTS:
             continue
         ab = mannwhitneyu(s1[b][bd], s1[b][~bd]).statistic / (bd.sum() * (~bd).sum())
         cd = mannwhitneyu(s2[b][bd], s2[b][~bd]).statistic / (bd.sum() * (~bd).sum())
-        diffs.append(max(ab, 1 - ab) - max(cd, 1 - cd))
+        diffs.append(ab - cd)
     lo, hi = np.percentile(diffs, [2.5, 97.5])
     p_two = 2 * min(np.mean(np.array(diffs) <= 0), np.mean(np.array(diffs) >= 0))
     bt_rows.append(dict(context=ctx, AUC_signature=round(a1, 3), AUC_PTGS2=round(a2, 3),

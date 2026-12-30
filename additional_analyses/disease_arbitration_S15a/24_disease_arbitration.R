@@ -140,7 +140,7 @@ diffs <- replicate(B, {
 })
 diffs <- diffs[!is.na(diffs)]
 pboot <- 2 * min(mean(diffs <= 0), mean(diffs >= 0))
-addrow(analysis = "PDK2mac_minus_PDK4mac_GSE142025", estimate = round(r12 - r13, 3),
+addrow(analysis = "PDK2mac_minus_PDK4mac_GSE142025", estimate = round(r12 - r13, 4),
        lo = round(quantile(diffs, .025), 3), hi = round(quantile(diffs, .975), 3),
        n1 = n, n2 = B, note = "bootstrap, two-sided", p = sprintf("%.4g", pboot))
 cat(sprintf("bootstrap diff: est=%.3f CI=(%.3f-%.3f) P=%.3g\n",
@@ -161,20 +161,33 @@ addrow(analysis = "PDK2mac_controlsub_GSE142025", estimate = round(rctl, 3),
 cat(sprintf("control-subgroup rho=%.3f CI=(%.3f-%.3f)\n", rctl, quantile(bc, .025), quantile(bc, .975)))
 
 # ---------- partial Spearman PDK2-mac in GSE142025 ----------
+# ppcor semantics: x, y and the covariates are ranked, the ranks of x and y are
+# regressed on the covariate ranks, and the Pearson correlation of the two
+# residual vectors is the partial Spearman rho; its two-sided P value uses the
+# t approximation with df = n - k - 2 (k = number of covariates).
 df14 <- data.frame(PDK2 = pdk2, Macrophage = mac, tub = pr14$tub, fib = pr14$fib)
 rk <- rank
 partial_spearman <- function(x, y, ...) {
   d2 <- data.frame(x = rk(x), y = rk(y), ...)
+  k <- length(list(...))
   r1 <- residuals(lm(x ~ ., d2[, setdiff(names(d2), "y"), drop = FALSE]))
   r2 <- residuals(lm(y ~ ., d2[, setdiff(names(d2), "x"), drop = FALSE]))
-  cor(r1, r2, method = "spearman")
+  rho <- cor(r1, r2, method = "pearson")
+  dfs <- length(x) - k - 2
+  list(rho = rho, p = 2 * pt(-abs(rho * sqrt(dfs / (1 - rho^2))), dfs), df = dfs)
 }
+# the partial rho and the all-sample asymmetry row (PDK2mac_minus_PDK4mac)
+# both round to -0.504 at three decimals although they are different
+# quantities; both are therefore written with four decimals
 if (!any(is.na(df14$tub))) {
   rho_raw <- cor(df14$PDK2, df14$Macrophage, method = "spearman")
   rho_adj <- partial_spearman(df14$PDK2, df14$Macrophage, tub = rk(df14$tub), fib = rk(df14$fib))
-  addrow(analysis = "PDK2mac_partial_GSE142025", estimate = round(rho_adj, 3), lo = NA, hi = NA,
-         n1 = n, n2 = NA, note = sprintf("raw=%.3f; adjusted for tubule and fibrosis", rho_raw))
-  cat(sprintf("GSE142025 partial: raw=%.3f -> adjusted=%.3f\n", rho_raw, rho_adj))
+  addrow(analysis = "PDK2mac_partial_GSE142025", estimate = round(rho_adj$rho, 4), lo = NA, hi = NA,
+         n1 = n, n2 = NA, p = sprintf("%.4g", rho_adj$p),
+         note = sprintf("raw=%.3f; adjusted for tubule and fibrosis proxies; P from t approximation, df = %d",
+                        rho_raw, rho_adj$df))
+  cat(sprintf("GSE142025 partial: raw=%.3f -> adjusted=%.4f (P=%.4g, df=%d)\n",
+              rho_raw, rho_adj$rho, rho_adj$p, rho_adj$df))
 }
 
 # ---------- DKD-only paired bootstrap (asymmetry within DN cases) ----------

@@ -155,12 +155,19 @@ df <- data.frame(
   LAM = (zsc(gz("TREM2")) + zsc(gz("APOE")) + zsc(gz("LPL"))) / 3)
 
 rk <- rank
+# Partial Spearman in the ppcor sense: x, y and the covariates are ranked,
+# the ranks of x and y are regressed on the covariate ranks, and the Pearson
+# correlation of the two residual vectors is reported. Its two-sided P value
+# comes from the t approximation with df = n - k - 2 (k = number of covariates).
 partial_spearman <- function(x, y, ...) {
   df2 <- data.frame(x = rk(x), y = rk(y), ...)
+  k <- length(list(...))
   r1 <- residuals(lm(x ~ ., df2[, setdiff(names(df2), "y"), drop = FALSE]))
   r2 <- residuals(lm(y ~ ., df2[, setdiff(names(df2), "x"), drop = FALSE]))
-  list(rho = suppressWarnings(cor(r1, r2, method = "spearman")),
-       p = suppressWarnings(cor.test(r1, r2, method = "spearman")$p.value))
+  rho <- suppressWarnings(cor(r1, r2, method = "pearson"))
+  dfs <- length(x) - k - 2
+  p <- 2 * pt(-abs(rho * sqrt(dfs / (1 - rho^2))), dfs)
+  list(rho = rho, p = p)
 }
 spear <- function(x, y) list(rho = suppressWarnings(cor(x, y, method = "spearman")),
                              p = suppressWarnings(cor.test(x, y, method = "spearman")$p.value))

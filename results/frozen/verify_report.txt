@@ -6,7 +6,7 @@ Training         AUC=1.000000 (ref 1.000000) sens=1.000000 spec=1.000000  consis
 GSE30528         AUC=0.905983 (ref 0.905983) sens=0.777778 spec=1.000000  consistent
 GSE30529         AUC=0.650000 (ref 0.650000) sens=0.600000 spec=1.000000  consistent
 GSE142025_all    AUC=0.991770 (ref 0.991770) sens=0.962963 spec=1.000000  consistent
-GSE142025_early  AUC=0.888889 (ref 0.888889) sens=1.000000 spec=0.777778  consistent
+GSE142025_early  AUC=0.962963 (ref 0.962963) sens=0.833333 spec=1.000000  consistent
 GSE104948        AUC=1.000000 (ref 1.000000) sens=1.000000 spec=1.000000  consistent
 
 all 6 scenarios agree with the step-7 AUCs: TRUE

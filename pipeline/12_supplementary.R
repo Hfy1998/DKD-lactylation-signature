@@ -87,9 +87,11 @@ cat("PTGS2/NFE2L2 frozen logistic: intercept =", round(b_pair[1], 3),
 # training-direction orientation (all four genes downregulated in DN),
 # fixed from the training direction for that cohort's extension.
 ctx <- list()
-add_ctx <- function(name, emat, yy, ornt = NULL) {
+add_ctx <- function(name, emat, yy, ornt = NULL, ref = NULL) {
   hit <- intersect(GENES4, rownames(emat))
-  ctx[[name]] <<- list(M = emat[hit, , drop = FALSE], y = yy, orient = ornt)
+  # the reference matrix (for full-cohort z) is trimmed to the same genes as M
+  ref <- if (is.null(ref)) NULL else ref[hit, , drop = FALSE]
+  ctx[[name]] <<- list(M = emat[hit, , drop = FALSE], y = yy, orient = ornt, ref = ref)
 }
 add_ctx("GSE96804_train", train_expr, ytr)
 for (acc in c("GSE30528", "GSE30529")) {
@@ -107,11 +109,14 @@ p14 <- data.frame(gsm = cl(ml[grepl("^!Sample_geo_accession", ml)][1]),
 colnames(e14) <- p14$gsm[match(sub("_.*$", "", colnames(e14)), p14$gsm)]
 rownames(e14) <- toupper(rownames(e14))
 k_all <- p14$group %in% c("Advanced_DN", "Early_DN", "Control")
-add_ctx("GSE142025_allDN", e14[, k_all, drop = FALSE], as.integer(p14$group[k_all] != "Control"))
+M14_all <- e14[, k_all, drop = FALSE]
+add_ctx("GSE142025_allDN", M14_all, as.integer(p14$group[k_all] != "Control"))
+# Stage subgroups are scored on the full-cohort z (36 samples standardized
+# once), then taken as row subsets, so the 9 controls carry identical scores.
 for (st in c("Early_DN", "Advanced_DN")) {
   k <- p14$group %in% c(st, "Control")
   add_ctx(paste0("GSE142025_", ifelse(st == "Early_DN", "early", "advanced")),
-          e14[, k, drop = FALSE], as.integer(p14$group[k] != "Control"))
+          e14[, k, drop = FALSE], as.integer(p14$group[k] != "Control"), ref = M14_all)
 }
 plat <- c(GSE104948_pooled = "GSE104948", `GSE104948_GPL22945` = "GSE104948-GPL22945",
           `GSE104948_GPL24120` = "GSE104948-GPL24120")
@@ -132,6 +137,20 @@ for (nm in names(plat)) {
   }
   keep <- p$group %in% c("DN", "Control")
   add_ctx(nm, e[, keep, drop = FALSE], as.integer(p$group[keep] == "DN"))
+  if (nm == "GSE104948_pooled") M10_pool <- ctx[[nm]]$M
+}
+# Pooled-split platform rows: the same 17-sample pooled matrix, z-standardized
+# once over all 17, then split by platform. These accompany (do not replace)
+# the separately standardized per-platform contexts above.
+for (pl in c("GPL22945", "GPL24120")) {
+  ml <- readLines(paste0("data/GSE104948-", pl, "_meta.txt"), warn = FALSE)
+  gsm <- trimws(gsub('^"|"$', "", strsplit(sub("^[^\t]*\t", "", ml[grepl("^!Sample_geo_accession", ml)][1]), "\t", fixed = TRUE)[[1]]))
+  in_pool <- gsm[gsm %in% colnames(M10_pool)]
+  stopifnot(length(in_pool) > 0)
+  pp <- read.csv("data/GSE104948_pheno.csv", stringsAsFactors = FALSE)
+  yy <- as.integer(pp$group[match(in_pool, pp$sample)] == "DN")
+  stopifnot(!anyNA(yy))
+  add_ctx(paste0("GSE104948_", pl, "_pooledsplit"), M10_pool[, in_pool, drop = FALSE], yy, ref = M10_pool)
 }
 
 # GSE273763 (FFPE, raw integer counts): log2(CPM+1) primary caliber and
@@ -154,7 +173,7 @@ add_ctx("GSE273763_log2CPM", norm_cpm(M273), y273, orient_ext)
 add_ctx("GSE273763_medianRatio", norm_mor(M273), y273, orient_ext)
 
 TABLE2 <- c(GSE30528_glom = 0.094, GSE30529_tub = 0.650, GSE142025_allDN = 0.992,
-            GSE142025_early = 0.889, GSE142025_advanced = 1.000,
+            GSE142025_early = 0.963, GSE142025_advanced = 1.000,
             GSE104948_pooled = 1.000, `GSE104948_GPL22945` = 1.000,
             `GSE104948_GPL24120` = 0.600, GSE273763_log2CPM = 0.669)
 
@@ -162,7 +181,9 @@ rows <- list()
 for (nm in names(ctx)) {
   Mx <- ctx[[nm]]$M; yy <- ctx[[nm]]$y
   ov <- if (is.null(ctx[[nm]]$orient)) orient else ctx[[nm]]$orient
-  Z <- zmat(Mx)
+  # z is taken over the reference matrix when one is given (full-cohort
+  # standardization), then restricted to this context's samples
+  Z <- if (is.null(ctx[[nm]]$ref)) zmat(Mx) else zmat(ctx[[nm]]$ref)[, colnames(Mx), drop = FALSE]
   feats <- list()
   for (g in rownames(Z)) feats[[g]] <- ov[g] * Z[g, ]
   if (all(c("PTGS2", "NFE2L2") %in% rownames(Z))) {
@@ -190,9 +211,12 @@ for (nm in names(ctx)) {
 s18 <- rbindlist(rows, fill = TRUE)
 fwrite(s18, "results/supplement/TableS18_head_to_head.csv")
 
-val <- s18[context != "GSE96804_train" & feature == "PDK2/PDK4_signature"]
+# The ten-context summary uses one row per cohort-context (Table 2 convention);
+# the pooled-split platform sensitivity rows are tabulated but not averaged.
+in_mean <- function(x) x$context != "GSE96804_train" & !grepl("_pooledsplit$", x$context)
+val <- s18[in_mean(s18) & feature == "PDK2/PDK4_signature"]
 sig_mean <- mean(val$AUC_oriented); sig_min <- min(val$AUC_oriented)
-mz <- s18[context != "GSE96804_train" & feature == "PTGS2+NFE2L2_meanz"]
+mz <- s18[in_mean(s18) & feature == "PTGS2+NFE2L2_meanz"]
 cat(sprintf("10-context signature: mean = %.3f, min = %.3f | mean-z pair: min = %.3f\n",
             sig_mean, sig_min, min(mz$AUC_oriented)))
 chk <- s18[feature == "PDK2/PDK4_signature" & !is.na(Table2)]

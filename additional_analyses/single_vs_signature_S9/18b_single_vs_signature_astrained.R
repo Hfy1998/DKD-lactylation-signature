@@ -21,8 +21,10 @@ auc_raw <- function(y, s) { # Mann-Whitney AUC, no orientation
   wilcox.test(s[y == 1], s[y == 0], exact = FALSE)$statistic / (sum(y == 1) * sum(y == 0))
 }
 
-addrow <- function(label, e, yy, n_case, n_ctrl) {
-  s <- sig(e)
+addrow <- function(label, e, yy, n_case, n_ctrl, s_full = NULL) {
+  # s_full: signature score precomputed on the full-cohort z (subset rows are
+  # taken here); when NULL the score is computed within e
+  s <- if (is.null(s_full)) sig(e) else s_full
   # as-trained orientation: both PDK2 and PDK4 have negative training
   # coefficients (down in DN), so the as-trained single-gene vector is -expr
   # (z-standardization is monotonic and does not change ranks)
@@ -66,9 +68,12 @@ colnames(e14) <- p14$gsm[match(sub("_.*$", "", colnames(e14)), p14$gsm)]
 rownames(e14) <- toupper(rownames(e14))
 k3 <- p14$group %in% c("Advanced_DN", "Early_DN", "Control")
 k4 <- p14$group %in% c("Early_DN", "Control"); k5 <- p14$group %in% c("Advanced_DN", "Control")
+# All 36 samples are scored once on full-cohort z; stage subgroups are row
+# subsets of that score (single-gene vectors are rank-based and unchanged).
+s14_all <- sig(e14[, k3, drop = FALSE])
 i <- i + 1; rows[[i]] <- addrow("GSE142025_all", e14[, k3, drop = FALSE], as.integer(p14$group[k3] != "Control"), sum(p14$group[k3] != "Control"), sum(p14$group[k3] == "Control"))
-i <- i + 1; rows[[i]] <- addrow("GSE142025_early", e14[, k4, drop = FALSE], as.integer(p14$group[k4] == "Early_DN"), sum(p14$group[k4] == "Early_DN"), sum(p14$group[k4] == "Control"))
-i <- i + 1; rows[[i]] <- addrow("GSE142025_advanced", e14[, k5, drop = FALSE], as.integer(p14$group[k5] == "Advanced_DN"), sum(p14$group[k5] == "Advanced_DN"), sum(p14$group[k5] == "Control"))
+i <- i + 1; rows[[i]] <- addrow("GSE142025_early", e14[, k4, drop = FALSE], as.integer(p14$group[k4] == "Early_DN"), sum(p14$group[k4] == "Early_DN"), sum(p14$group[k4] == "Control"), s_full = s14_all[k4[k3]])
+i <- i + 1; rows[[i]] <- addrow("GSE142025_advanced", e14[, k5, drop = FALSE], as.integer(p14$group[k5] == "Advanced_DN"), sum(p14$group[k5] == "Advanced_DN"), sum(p14$group[k5] == "Control"), s_full = s14_all[k5[k3]])
 e10 <- readRDS("data/GSE104948_expr_symbol.rds")
 p10 <- read.csv("data/GSE104948_pheno.csv", stringsAsFactors = FALSE)
 k6 <- p10$group %in% c("DN", "Control")

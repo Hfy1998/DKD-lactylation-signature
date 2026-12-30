@@ -98,19 +98,28 @@ bh <- as.matrix(coef(cv2, s = "lambda.1se"))
 score_tr <- as.vector(Xh %*% bh[-1, , drop = FALSE] + bh["(Intercept)", 1])
 roc_tr <- roc(y, score_tr, quiet = TRUE)
 
-# 10-fold CV AUC (refit glmnet inside every fold)
+# 10-fold CV AUC (refit glmnet inside every fold). Two summaries are
+# reported: the mean of the fold AUCs, and the AUC of the out-of-fold linear
+# predictors pooled across folds (each fold predicts on its own fitted scale).
+# Both are conditional on the two genes having been selected before the CV.
 set.seed(42)
 folds_cv <- sample(rep(1:10, length.out = length(y)))
+oof <- numeric(length(y))
 cv_auc <- vapply(1:10, function(f) {
   tr <- folds_cv != f
   cvg <- cv.glmnet(Xh[tr, , drop = FALSE], y[tr], family = "binomial",
                    alpha = 1, nfolds = 10)
   bb <- as.matrix(coef(cvg, s = "lambda.1se"))
   s_te <- as.vector(Xh[!tr, , drop = FALSE] %*% bb[-1, , drop = FALSE] + bb[1, 1])
+  oof[!tr] <<- s_te
   as.numeric(auc(roc(y[!tr], s_te, quiet = TRUE)))
 }, numeric(1))
+cv_auc_oof <- as.numeric(auc(roc(y, oof, quiet = TRUE)))
+oof_pairs <- round(cv_auc_oof * sum(y == 1) * sum(y == 0))
 cat("training AUC (apparent):", round(auc(roc_tr), 3),
-    "| 10-fold CV AUC:", round(mean(cv_auc), 3), "+/-", round(sd(cv_auc), 3), "\n")
+    "| 10-fold CV AUC:", round(mean(cv_auc), 3), "+/-", round(sd(cv_auc), 3),
+    sprintf("| pooled out-of-fold AUC: %.6f (%d/%d concordant pairs)\n",
+            cv_auc_oof, oof_pairs, sum(y == 1) * sum(y == 0)))
 
 # Single-gene ROC (training)
 sg_auc <- t(sapply(hub, function(g) {
@@ -121,14 +130,16 @@ sg_auc <- as.data.frame(sg_auc); sg_auc$gene <- rownames(sg_auc)
 fwrite(sg_auc, "results/AUC_single_gene.csv")
 
 # ---------- Validation across cohorts ----------
-validate_cohort <- function(expr, pheno, case_groups, ctrl_groups, label) {
+validate_cohort <- function(expr, pheno, case_groups, ctrl_groups, label, score_full = NULL) {
   keep <- pheno$group %in% c(case_groups, ctrl_groups)
   e <- expr[, keep, drop = FALSE]
   ph <- pheno[keep, ]
   hg <- intersect(hub, rownames(e))
-  Xv <- data.frame(t(zrows(e[hg, , drop = FALSE])), check.names = FALSE)
-  score <- rep(bh["(Intercept)", 1], ncol(e))
-  for (g in hg) score <- score + bh[g, 1] * Xv[[g]]
+  if (is.null(score_full)) {
+    Xv <- data.frame(t(zrows(e[hg, , drop = FALSE])), check.names = FALSE)
+    score <- rep(bh["(Intercept)", 1], ncol(e))
+    for (g in hg) score <- score + bh[g, 1] * Xv[[g]]
+  } else score <- score_full[keep]
   yy <- as.integer(ph$group %in% case_groups)
   if (length(unique(yy)) < 2) return(NULL)
   r <- roc(yy, score, quiet = TRUE)
@@ -137,6 +148,15 @@ validate_cohort <- function(expr, pheno, case_groups, ctrl_groups, label) {
   data.frame(cohort = label, n = length(yy), AUC = as.numeric(auc(r)),
              lower = ci.auc(r)[1], upper = ci.auc(r)[3],
              missing_genes = paste(setdiff(hub, hg), collapse = ","))
+}
+# full-cohort scores on the samples selected by `keep` (NA elsewhere): the
+# z-anchors are taken from all selected samples together
+score_full_of <- function(expr, keep) {
+  hg <- intersect(hub, rownames(expr))
+  Xv <- data.frame(t(zrows(expr[hg, keep, drop = FALSE])), check.names = FALSE)
+  s <- rep(bh["(Intercept)", 1], sum(keep))
+  for (g in hg) s <- s + bh[g, 1] * Xv[[g]]
+  out <- rep(NA_real_, ncol(expr)); out[keep] <- s; out
 }
 
 auc_tab <- data.frame(cohort = "GSE96804_train", n = length(y),
@@ -161,10 +181,14 @@ p14 <- data.frame(sample = cl(ml[grepl("^!Sample_title", ml)][1]),
 colnames(e14) <- p14$gsm[match(sub("_.*$", "", colnames(e14)), p14$gsm)]
 stopifnot(!any(is.na(match(colnames(e14), p14$gsm))))
 rownames(e14) <- toupper(rownames(e14))
+# GSE142025 is z-standardized once over all 36 samples; the stage rows are
+# row subsets of these full-cohort scores (the Table 2 convention)
+k14 <- p14$group %in% c("Advanced_DN", "Early_DN", "Control")
+s14_full <- score_full_of(e14, k14)
 auc_tab <- rbind(auc_tab,
   validate_cohort(e14, p14, c("Advanced_DN", "Early_DN"), "Control", "GSE142025_DN_all"),
-  validate_cohort(e14, p14, "Early_DN", "Control", "GSE142025_Early"),
-  validate_cohort(e14, p14, "Advanced_DN", "Control", "GSE142025_Advanced"))
+  validate_cohort(e14, p14, "Early_DN", "Control", "GSE142025_Early", score_full = s14_full),
+  validate_cohort(e14, p14, "Advanced_DN", "Control", "GSE142025_Advanced", score_full = s14_full))
 
 e10 <- readRDS("data/GSE104948_expr_symbol.rds")
 p10 <- read.csv("data/GSE104948_pheno.csv", stringsAsFactors = FALSE)
@@ -182,6 +206,9 @@ writeLines(c(
   sprintf("xgb best_iteration: %d", best_round),
   sprintf("training AUC apparent: %.3f  10-fold CV: %.3f +/- %.3f",
           as.numeric(auc(roc_tr)), mean(cv_auc), sd(cv_auc)),
+  sprintf("pooled out-of-fold AUC: %.6f (%d/%d concordant pairs); fold AUCs: %s",
+          cv_auc_oof, oof_pairs, sum(y == 1) * sum(y == 0),
+          paste(sprintf("%.3f", cv_auc), collapse = " ")),
   sprintf("decision rule: %s", decision)), "results/ml_screening.txt")
 
 cat("\nML_SCREENING_DONE\n")

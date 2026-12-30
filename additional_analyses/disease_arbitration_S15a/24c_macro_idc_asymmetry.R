@@ -26,11 +26,17 @@ mk_proxies <- function(e) {
   fib <- (scale(g("COL1A1")) + scale(g("COL3A1"))) / 2
   list(tub = tub, fib = fib)
 }
+# ppcor semantics (as in 24_disease_arbitration.R): x, y and the covariates are
+# ranked, the ranks of x and y are regressed on the covariate ranks, and the
+# Pearson correlation of the residual vectors is the partial Spearman rho; its
+# two-sided P value uses the t approximation with df = n - k - 2.
 partial_spearman <- function(x, y, ...) {
   rk <- rank; d2 <- data.frame(x = rk(x), y = rk(y), ...)
+  k <- length(list(...))
   r1 <- residuals(lm(x ~ ., d2[, setdiff(names(d2), "y"), drop = FALSE]))
   r2 <- residuals(lm(y ~ ., d2[, setdiff(names(d2), "x"), drop = FALSE]))
-  cor(r1, r2, method = "spearman")
+  rho <- cor(r1, r2, method = "pearson"); dfs <- length(x) - k - 2
+  list(rho = rho, p = 2 * pt(-abs(rho * sqrt(dfs / (1 - rho^2))), dfs), df = dfs)
 }
 
 ev <- new.env(); load("data/signature_collection.rda", envir = ev)
@@ -85,10 +91,11 @@ run_cohort <- function(label, e, pdk2) {
       r1p <- partial_spearman(pdk2, mac, tub = rank(pr$tub), fib = rank(pr$fib))
       r2p <- partial_spearman(pdk2, v_other, tub = rank(pr$tub), fib = rank(pr$fib))
       add(data.frame(cohort = label, analysis = paste0("PDK2mac_vs_PDK2", other, "_partial"),
-                     rho_macro = round(r1p, 3), rho_other = round(r2p, 3),
-                     diff = round(r1p - r2p, 3), boot_lo = NA, boot_hi = NA,
+                     rho_macro = round(r1p$rho, 3), rho_other = round(r2p$rho, 3),
+                     diff = round(r1p$rho - r2p$rho, 3), boot_lo = NA, boot_hi = NA,
                      boot_p = NA,
-                     n = n, note = "partial Spearman controlling tubule and fibrosis", stringsAsFactors = FALSE))
+                     n = n, note = sprintf("partial Spearman controlling tubule and fibrosis; P from t approximation, df = %d: macrophage %.3g, %s %.3g",
+                                           r1p$df, r1p$p, other, r2p$p), stringsAsFactors = FALSE))
     }
   }
 }

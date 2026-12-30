@@ -63,8 +63,14 @@ colnames(e14) <- p14$gsm[match(sub("_.*$", "", colnames(e14)), p14$gsm)]
 rownames(e14) <- toupper(rownames(e14))
 k3 <- p14$group %in% c("Advanced_DN", "Early_DN", "Control")
 k4 <- p14$group %in% c("Early_DN", "Control")
-ctx$GSE142025_all   <- list(y = as.integer(p14$group[k3] != "Control"), s = sc(e14[, k3, drop = FALSE]))
-ctx$GSE142025_early <- list(y = as.integer(p14$group[k4] == "Early_DN"), s = sc(e14[, k4, drop = FALSE]))
+k4b <- p14$group %in% c("Advanced_DN", "Control")
+# All 36 samples are z-standardized and scored once; the stage subgroups are
+# then taken as row subsets of that full-cohort score, so the 9 controls carry
+# identical scores in every context.
+s14_all <- sc(e14[, k3, drop = FALSE])
+ctx$GSE142025_all      <- list(y = as.integer(p14$group[k3] != "Control"), s = s14_all)
+ctx$GSE142025_early    <- list(y = as.integer(p14$group[k4] == "Early_DN"), s = s14_all[k4[k3]])
+ctx$GSE142025_advanced <- list(y = as.integer(p14$group[k4b] == "Advanced_DN"), s = s14_all[k4b[k3]])
 e10 <- readRDS("data/GSE104948_expr_symbol.rds")
 p10 <- read.csv("data/GSE104948_pheno.csv", stringsAsFactors = FALSE)
 k5 <- p10$group %in% c("DN", "Control")
@@ -138,6 +144,7 @@ tab <- rbind(
   auc_row("GSE30529", "GSE30529_tub"),
   auc_row("GSE142025_all", "GSE142025_allDN"),
   auc_row("GSE142025_early", "GSE142025_early"),
+  auc_row("GSE142025_advanced", "GSE142025_advanced"),
   auc_row("GSE104948", "GSE104948_pooled"),
   auc_row("GSE273763", "GSE273763"))
 fwrite(tab, "results/validation/auc_youden_summary.csv")
@@ -162,6 +169,7 @@ tt_row <- function(key, label) {
 s6 <- rbind(tt_row("GSE96804_train", "GSE96804_train"),
             tt_row("GSE30528", "GSE30528"), tt_row("GSE30529", "GSE30529"),
             tt_row("GSE142025_all", "GSE142025_all"), tt_row("GSE142025_early", "GSE142025_early"),
+            tt_row("GSE142025_advanced", "GSE142025_advanced"),
             tt_row("GSE104948", "GSE104948"), tt_row("GSE273763", "GSE273763"))
 fwrite(s6, "results/validation/threshold_transfer.csv")
 file.copy("results/validation/threshold_transfer.csv",
@@ -186,7 +194,7 @@ nb_curve <- function(p, yy) {
   }))
 }
 
-# GSE142025 (all DN vs control): recalibrated score
+# GSE142025 (all DN vs control): dual report (frozen vs recalibrated)
 y3 <- ctx$GSE142025_all$y
 g1 <- glm(y3 ~ ctx$GSE142025_all$s, family = binomial)
 p_reca <- as.numeric(predict(g1, type = "response"))
@@ -196,6 +204,9 @@ cal142 <- rbind(
   data.frame(probability = "recalibrated", t(round(calib_stats(p_reca, y3), 3))))
 fwrite(cal142, "results/validation/calibration_GSE142025.csv")
 dca142 <- nb_curve(p_reca, y3)
+setnames(dca142, "model", "recalibrated")
+dca142$frozen <- nb_curve(p_frozen_142, y3)$model
+setcolorder(dca142, c("threshold", "recalibrated", "frozen", "treat_all", "treat_none"))
 fwrite(dca142, "results/validation/dca_GSE142025.csv")
 
 # GSE273763: dual report (frozen vs recalibrated)
