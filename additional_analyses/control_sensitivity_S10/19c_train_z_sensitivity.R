@@ -89,7 +89,7 @@ e10 <- readRDS("data/GSE104948_expr_symbol.rds")
 p10 <- read.csv("data/GSE104948_pheno.csv", stringsAsFactors = FALSE)
 y10 <- as.integer(p10$group == "DN")
 add_row("GSE104948_pooled", y10, score_within(e10), score_trainz(e10),
-        "DN vs LD/HT/TN controls, both platforms")
+        "DN vs tumor-nephrectomy controls (n = 12 vs 5), both platforms")
 
 out <- rbindlist(res)
 fwrite(out, "results/aux/train_z_sensitivity_rna.csv")
