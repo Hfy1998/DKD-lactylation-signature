@@ -2,6 +2,7 @@
 # Head-to-head comparison: ref52 (PTGS2/NFE2L2) vs this signature, same cohorts and same preprocessing.
 # Conventions:
 #   - subgroup analyses (early/advanced) use full-cohort z: the whole cohort is z-standardized once, then samples are subset (as in the main pipeline; reproduces 0.963/1.000)
+#   - the GSE104948 platform contexts are platform subsets of the pooled 17-sample matrix: z over all 17 samples first, then split by platform (the Table 2 convention; reproduces 1.000/1.000)
 #   - both the as-trained raw AUC and the auto-oriented AUC (= max(A, 1-A), aligned with pROC direction='auto',
 #     i.e. the Table 2 convention) are reported; contexts with reversed signature direction are flagged
 #   - the paired bootstrap (signature vs PTGS2) is computed on as-trained AUCs, so the difference reads signature minus PTGS2 without orientation
@@ -57,21 +58,33 @@ CONTEXTS = [
     ("GSE142025_early",       "GSE142025",        "Early_DN"),
     ("GSE142025_advanced",    "GSE142025",        "Advanced_DN"),
     ("GSE104948_pooled",      "GSE104948_pooled", None),
-    ("GSE104948_GPL22945",    "GSE104948_A",      None),
-    ("GSE104948_GPL24120",    "GSE104948_B",      None),
+    ("GSE104948_GPL22945",    "GSE104948_pooled", "PLATFORM:GSE104948_A"),
+    ("GSE104948_GPL24120",    "GSE104948_pooled", "PLATFORM:GSE104948_B"),
 ]
 TABLE2 = {"GSE30528_glom": 0.906, "GSE30529_tub": 0.650, "GSE142025_allDN": 0.992,
           "GSE142025_early": 0.963, "GSE142025_advanced": 1.000, "GSE104948_pooled": 1.000,
-          "GSE104948_GPL22945": 1.000, "GSE104948_GPL24120": 0.600}
+          "GSE104948_GPL22945": 1.000, "GSE104948_GPL24120": 1.000}
+
+def platform_samples(tag):
+    """Sample ids of one GSE104948 platform, read from that platform's extract (step1_extract.R)."""
+    ph = pd.read_csv(os.path.join(BASE, f"bulk_{tag}_pheno.csv"))
+    return set(ph["sample"].astype(str))
+
+def restrict(Z, ph, subgrp):
+    """Subsetting rule shared by the AUC matrix and the bootstrap: the z scores are always taken over the whole cohort first."""
+    if subgrp and subgrp.startswith("PLATFORM:"):  # pooled 17-sample z, then split by platform (Table 2 convention)
+        keep = ph["sample"].astype(str).isin(platform_samples(subgrp.split(":", 1)[1])).values
+        return Z.loc[:, keep], ph[keep]
+    if subgrp:  # full-cohort z (main-pipeline convention): z over the whole cohort first, then subset samples
+        keep = ((ph["group"] == subgrp) | (ph["group"] == "Control")).values
+        return Z.loc[:, keep], ph[keep]
+    return Z, ph
 
 cache = {}; rows = []
 for ctx, coh, subgrp in CONTEXTS:
     if coh not in cache:
         e, ph = load(coh); cache[coh] = (zmat(e.loc[GENES]), ph)
-    Z, ph = cache[coh]
-    if subgrp:  # full-cohort z (main-pipeline convention): z over the whole cohort first, then subset samples
-        keep = ((ph["group"] == subgrp) | (ph["group"] == "Control")).values
-        Z = Z.loc[:, keep]; ph = ph[keep]
+    Z, ph = restrict(*cache[coh], subgrp)
     is_dn = (ph["group"] != "Control").values.astype(bool)
     feats = {
         "PDK2":              orient["PDK2"] * Z.loc["PDK2"],
@@ -103,10 +116,7 @@ for ctx, coh, subgrp in CONTEXTS:
         continue
     if coh not in cache:
         continue
-    Z, ph = cache[coh]
-    if subgrp:  # full-cohort z (main-pipeline convention): z over the whole cohort first, then subset samples
-        keep = ((ph["group"] == subgrp) | (ph["group"] == "Control")).values
-        Z = Z.loc[:, keep]; ph = ph[keep]
+    Z, ph = restrict(*cache[coh], subgrp)
     is_dn = (ph["group"] != "Control").values.astype(bool)
     s1 = (BETA["intercept"] + BETA["PDK2"] * Z.loc["PDK2"] + BETA["PDK4"] * Z.loc["PDK4"]).values
     s2 = (orient["PTGS2"] * Z.loc["PTGS2"]).values

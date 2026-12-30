@@ -172,10 +172,13 @@ orient_ext <- c(PDK2 = -1, PDK4 = -1, PTGS2 = -1, NFE2L2 = -1)
 add_ctx("GSE273763_log2CPM", norm_cpm(M273), y273, orient_ext)
 add_ctx("GSE273763_medianRatio", norm_mor(M273), y273, orient_ext)
 
+# Table 2 main cells (as-trained): the GSE104948 platform rows are the
+# pooled-split scores (17-sample z, split by platform); the separately
+# standardized platform rows are sensitivity rows and carry no Table 2 value
 TABLE2 <- c(GSE30528_glom = 0.094, GSE30529_tub = 0.650, GSE142025_allDN = 0.992,
             GSE142025_early = 0.963, GSE142025_advanced = 1.000,
-            GSE104948_pooled = 1.000, `GSE104948_GPL22945` = 1.000,
-            `GSE104948_GPL24120` = 0.600, GSE273763_log2CPM = 0.669)
+            GSE104948_pooled = 1.000, GSE104948_GPL22945_pooledsplit = 1.000,
+            GSE104948_GPL24120_pooledsplit = 1.000, GSE273763_log2CPM = 0.669)
 
 rows <- list()
 for (nm in names(ctx)) {
@@ -211,14 +214,19 @@ for (nm in names(ctx)) {
 s18 <- rbindlist(rows, fill = TRUE)
 fwrite(s18, "results/supplement/TableS18_head_to_head.csv")
 
-# The ten-context summary uses one row per cohort-context (Table 2 convention);
-# the pooled-split platform sensitivity rows are tabulated but not averaged.
-in_mean <- function(x) x$context != "GSE96804_train" & !grepl("_pooledsplit$", x$context)
+# The ten-context summary uses one row per cohort-context under the Table 2
+# convention; the separately standardized GSE104948 platform rows (sensitivity
+# rows) are tabulated but not averaged, the pooled-split rows enter the mean.
+in_mean <- function(x) x$context != "GSE96804_train" &
+  !(x$context %in% c("GSE104948_GPL22945", "GSE104948_GPL24120"))
 val <- s18[in_mean(s18) & feature == "PDK2/PDK4_signature"]
+frz <- s18[in_mean(s18) & feature == "PTGS2+NFE2L2_frozen"]
 sig_mean <- mean(val$AUC_oriented); sig_min <- min(val$AUC_oriented)
 mz <- s18[in_mean(s18) & feature == "PTGS2+NFE2L2_meanz"]
-cat(sprintf("10-context signature: mean = %.3f, min = %.3f | mean-z pair: min = %.3f\n",
-            sig_mean, sig_min, min(mz$AUC_oriented)))
+cat(sprintf("10-context signature: mean = %.4f, min = %.3f | frozen-fit %.4f | mean-z %.4f | higher than both in %d of %d\n",
+            sig_mean, sig_min, mean(frz$AUC_oriented), mean(mz$AUC_oriented),
+            sum(val$AUC_oriented > frz$AUC_oriented[match(val$context, frz$context)] &
+                  val$AUC_oriented > mz$AUC_oriented[match(val$context, mz$context)]), nrow(val)))
 chk <- s18[feature == "PDK2/PDK4_signature" & !is.na(Table2)]
 cat("Table 2 orientation comparison (as-trained main cells):",
     all(chk$AUC_as_trained == chk$Table2), "\n")

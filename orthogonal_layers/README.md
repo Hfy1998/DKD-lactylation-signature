@@ -58,8 +58,10 @@ API calls are also included: `downloads/signaturemeta_all.json`,
 `downloads/concordances_LIB_5_final_fullDEG_rankedNeg.json` and
 `downloads/concordances_LIB_5_final_top600up_top150dn_rankedNeg.json`; with these three files
 s34 rebuilds TableB3_ilincs_reversers.csv from the saved responses. Re-running the query itself (s22)
-still needs the live API. clue.io retired January 2026; similarity = iLINCS weighted-KS
-concordance, not tau.
+still needs the live API. clue.io retired January 2026; similarity = iLINCS UpDn concordance
+(the submitted up/down genes encoded as +/-1 and correlated by Pearson with the library's 978
+landmark genes; of the 2,645 submitted DEGs, 114 match the landmark set and enter the
+correlation), not tau.
 
 ## Rerunning from raw data
 
